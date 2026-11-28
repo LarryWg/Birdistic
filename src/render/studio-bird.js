@@ -34,7 +34,7 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
     const dpr = ctx.getTransform().a;
     const pixelWidth = Math.round(width * dpr);
     const pixelHeight = Math.round(height * dpr);
-    if (this.cachedSpecies !== currentSpecies || feathers.width !== pixelWidth || feathers.height !== pixelHeight) {
+    if (this.cachedPlumage !== currentSpecies.plumage || this.cachedSpecies !== currentSpecies || feathers.width !== pixelWidth || feathers.height !== pixelHeight) {
       feathers.width = pixelWidth;
       feathers.height = pixelHeight;
       const paint = feathers.getContext('2d');
@@ -52,6 +52,7 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
       drawPerchTree(scene, this);
       this.flight.invalidate();
       this.cachedSpecies = currentSpecies;
+      this.cachedPlumage = currentSpecies.plumage;
     }
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(this.scene, 0, 0, width, height);
@@ -128,7 +129,7 @@ export function portraitCamera(width, height, species) {
   return {scale, cx: width * 0.58, cy: height * 0.48};
 }
 
-export function drawVoicePortrait(canvas, species) {
+export function drawVoicePortrait(canvas, species, customColor) {
   if (!portraitModel) {
     portraitModel = new SyrinxAnatomyModel();
     portraitRenderer = new SyrinxAnatomicalRenderer(portraitModel);
@@ -142,6 +143,18 @@ export function drawVoicePortrait(canvas, species) {
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   Object.assign(portraitModel.layout, portraitCamera(width, height, species));
-  portraitRenderer._drawBirdExteriorBack(ctx, portraitModel.landmarks, null, { fullPlumage: true });
-  portraitRenderer._drawBirdFaceAndFeet(ctx, portraitModel.landmarks, null);
+  // Render custom portraits with their own paint, without changing the live bird.
+  if (customColor) {
+    portraitRenderer.model = Object.create(portraitModel, {
+      currentSpecies: { value: { ...species, plumage: {
+        ...species.plumage, customColor, body: customColor, crown: customColor, wing: customColor,
+      } } },
+    });
+  }
+  try {
+    portraitRenderer._drawBirdExteriorBack(ctx, portraitModel.landmarks, null, { fullPlumage: true });
+    portraitRenderer._drawBirdFaceAndFeet(ctx, portraitModel.landmarks, null);
+  } finally {
+    portraitRenderer.model = portraitModel;
+  }
 }

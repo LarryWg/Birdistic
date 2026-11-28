@@ -16,6 +16,8 @@ Click the bird to replay its neural-chip intro. The camera moves closer as the l
 
 Open **Anatomy** during a performance to see the syrinx in motion. Drag the labeled structures to explore how they shape its voice.
 
+In **Anatomy → SynthBird**, adjust the voice, enter a custom name, and choose **Save bird**. **My saved birds** restores its sound settings, voice mode, and octave. Reusing a name updates that preset. Presets stay in this browser on the same site address; they do not sync across devices.
+
 ## Run from source
 
 To serve the source directly, run the following command in the project directory and open [localhost:3000](http://localhost:3000).

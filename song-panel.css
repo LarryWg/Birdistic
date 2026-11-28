@@ -263,3 +263,113 @@ dialog::backdrop { background: #28465540; }
 }
 
 /*! Inter font. Copyright 2016 The Inter Project Authors. See public/licenses/Inter-OFL-1.1.txt */
+
+/* Give the instrument and editor dedicated columns on wide screens. */
+@media (min-width: 1000px) and (min-aspect-ratio: 21/20) {
+  .anatomy-tilt { width: 100%; }
+  #instrument-stage.synth-split { --editor-width: clamp(360px, 34vw, 620px); }
+  #instrument-stage.synth-split #syrinx-canvas { width: calc(100% - var(--editor-width) - 24px); }
+  #instrument-stage.synth-split .synth-sidebar {
+    width: var(--editor-width); right: 0; top: 12px; bottom: 12px;
+    max-height: none; box-sizing: border-box;
+  }
+  #instrument-stage.synth-split .synth-plate-inner { padding: 18px; gap: 14px; }
+  #instrument-stage.synth-split .synth-knob-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #instrument-stage.synth-split .synth-ctrl { min-width: 0; padding: 10px; }
+  #instrument-stage.synth-split .sc-top { flex-wrap: wrap; gap: 4px; font-size: 12px; }
+  #instrument-stage.synth-split .synth-ctrl small { font-size: 12px; line-height: 1.5; }
+  #instrument-stage.synth-split .synth-routing-bar { flex-wrap: wrap; gap: 8px; }
+  #instrument-stage.synth-split .synth-mode-group { flex: 1 1 100%; }
+  #instrument-stage.synth-split .synth-seg-btn { flex: 1; padding: 8px; font: 12px/1.4 var(--sans); }
+  #instrument-stage.synth-split .synth-saved-birds { font-size: 13px; gap: 8px; }
+}
+
+#instrument-stage .synth-group-title {
+  margin: 0 0 6px;
+  font: 650 14px/1.35 var(--sans);
+  color: var(--ink);
+}
+#instrument-stage .synth-saved-birds .synth-group-title { font-size: 18px; }
+#instrument-stage .synth-colour-picker {
+  min-width: 0;
+  margin: 4px 0;
+  padding: 10px 12px;
+  border: 1px solid #9aafba80;
+  border-radius: 10px;
+  background: #f6fbfdac;
+}
+.synth-colour-picker legend { padding: 0 5px; font-weight: 650; }
+.synth-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.synth-swatches button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #223a4755;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.synth-swatches button[aria-pressed="true"] {
+  outline: 2px solid #234a5c;
+  outline-offset: 2px;
+}
+.synth-hex-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.synth-colour-preview {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid #223a4755;
+}
+.synth-hex-row input {
+  flex: 0 0 auto;
+  width: 9ch;
+  font-family: ui-monospace, monospace;
+}
+#synth-hex-hint:not(:empty) { display: block; margin-top: 6px; }
+#instrument-stage .synth-play-tip {
+  margin: 0 0 8px;
+  font: 12px/1.4 var(--sans);
+  color: var(--muted);
+}
+#instrument-stage .synth-sound-settings summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  border: 1px solid #9aafba80;
+  border-radius: 8px;
+  background: #f6fbfdac;
+  font: 650 13px/1.4 var(--sans);
+}
+#instrument-stage .synth-sound-settings[open] summary { margin-bottom: 12px; }
+
+#anatomy-voices[hidden], #custom-bird-dock[hidden] { display: none; }
+#custom-bird-dock { gap: 6px; }
+#custom-birds-back {
+  flex: none;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 12px/1.3 var(--sans);
+  cursor: pointer;
+}
+#custom-birds-back:hover { background: #ffffff4d; }
+#custom-bird-lineup .voice-name { max-width: 100%; }
+#custom-bird-lineup .voice-name span { overflow: hidden; text-overflow: ellipsis; }
+#custom-bird-lineup .voice-name i { flex: none; }
+.custom-birds-empty {
+  display: grid;
+  place-items: center;
+  min-height: calc(clamp(37px, 5vh, 55px) + 27px);
+  padding-inline: 8px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #anatomy-voices:not([hidden]), #custom-bird-dock:not([hidden]) {
+    animation: anatomy-lineup-in 240ms cubic-bezier(.2, .7, .3, 1) both;
+  }
+}
+@keyframes anatomy-lineup-in {
+  from { opacity: .35; transform: translateY(5px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

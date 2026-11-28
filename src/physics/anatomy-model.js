@@ -538,12 +538,13 @@ export class SyrinxAnatomyModel {
     };
   }
 
-  setViewport(width, height) {
+  setViewport(width, height, { splitSynth = false } = {}) {
+    this.layout.splitSynth = splitSynth;
     this.layout.width = width;
     this.layout.height = height;
     const rawPortrait = height > width * 1.05 || width < 680;
     const isSquare = !rawPortrait && height >= width * 0.95;
-    const isPortrait = rawPortrait || isSquare;
+    const isPortrait = !splitSynth && (rawPortrait || isSquare);
     this.layout.isPortrait = isPortrait;
     this.layout.isSquare = isSquare;
 

@@ -8,11 +8,18 @@
  * resonant throat-wah sweeps.
  */
 
-import { solveSpeciesTension, solveSpeciesOec } from '../driver/birdsong-presets.js';
+import { drawVoicePortrait } from '../render/studio-bird.js';
+import { SPECIES_PRESETS, solveSpeciesTension, solveSpeciesOec } from '../driver/birdsong-presets.js';
 import { clamp, lerp } from '../physics/anatomy-model.js';
 
 // Normal-mode calibration for the coupled 4D caudal+rostral mucosal oscillator so A4 = 440.0 Hz in 12-TET
 const TWO_MASS_MODE_RATIO = 1.0488;
+const DEFAULT_FEATHER_COLOR = '#4f6c76';
+const FEATHER_PALETTE = [
+  ['Slate', DEFAULT_FEATHER_COLOR], ['Ocean', '#276ca3'], ['Lagoon', '#218b82'],
+  ['Moss', '#66813c'], ['Gold', '#ce932f'], ['Coral', '#cf6455'],
+  ['Berry', '#9e4279'], ['Iris', '#7857ba'],
+];
 
 // Ableton-style 18-key chromatic computer keyboard map (C .. F across 1.5 octaves)
 export const QWERTY_NOTE_DEFS = [
@@ -175,6 +182,13 @@ export class SynthBirdEngine {
     this.model = model;
     this.audio = audioEngine;
 
+    this.savedBirds = [];
+    this.featherColor = DEFAULT_FEATHER_COLOR;
+    this.customBirdName = '';
+    try {
+      const stored = JSON.parse(localStorage.getItem('birdistic.synthbirds.v1') || '[]');
+      if (Array.isArray(stored)) this.savedBirds = stored.filter(bird => this._validSavedBird(bird));
+    } catch (_) { /* Storage may be unavailable or contain invalid data. */ }
     this.activePresetIndex = 0;
     this.voiceMode = 'duo'; // 'duo' | 'interval' | 'drone'
     this.holdEnabled = false;
@@ -260,8 +274,42 @@ export class SynthBirdEngine {
           <button type="button" class="synth-drawer-btn" id="synth-drawer-toggle" aria-expanded="false">Sliders ▴</button>
         </div>
 
+        <section class="synth-section synth-saved-birds" aria-label="My SynthBirds">
+          <h3 class="synth-group-title">Your SynthBird</h3>
+          <label for="synth-bird-name">Bird name</label>
+          <div class="synth-save-row">
+            <input id="synth-bird-name" type="text" maxlength="40" placeholder="e.g. Moonwhistler" autocomplete="off" />
+            <button type="button" id="synth-save-bird">Save bird</button>
+          </div>
+          <fieldset class="synth-colour-picker">
+            <legend>Feather colour</legend>
+            <div class="synth-swatches">
+              ${FEATHER_PALETTE.map(([name, color]) => `
+                <button type="button" data-feather-color="${color}" style="--swatch: ${color}"
+                  aria-label="${name}" title="${name}" aria-pressed="false"></button>
+              `).join('')}
+            </div>
+            <div class="synth-hex-row">
+              <span class="synth-colour-preview" aria-hidden="true"></span>
+              <label for="synth-feathers">Custom hex</label>
+              <input id="synth-feathers" type="text" maxlength="7" spellcheck="false"
+                autocomplete="off" aria-describedby="synth-hex-hint" />
+            </div>
+            <small id="synth-hex-hint" aria-live="polite"></small>
+          </fieldset>
+          <p id="synth-save-status" role="status">Save its colour and voice. Reuse a name to update it.</p>
+        </section>
+        <section class="synth-section synth-kbd-section" aria-label="Interactive QWERTY Keyboard">
+          <h3 class="synth-group-title">Try the voice</h3>
+          <p class="synth-play-tip">Click a piano key or press its letter.</p>
+          <div class="synth-piano" id="synth-piano"></div>
+          <div class="synth-legend">
+            <div><b>Z / X</b> Octave (C2–F7) · <b>C / V</b> Breath · <b>Space</b> Hold</div>
+          </div>
+        </section>
         <div class="synth-collapsible-rack" id="synth-collapsible-rack">
           <section class="synth-section synth-desktop-presets" aria-label="Patch Presets">
+            <h3 class="synth-group-title">Start with a voice preset</h3>
             <div class="synth-preset-grid" id="synth-preset-grid"></div>
           </section>
 
@@ -279,7 +327,8 @@ export class SynthBirdEngine {
             </div>
           </section>
 
-          <section class="synth-section" aria-label="Physical Syrinx Controls">
+          <details class="synth-section synth-sound-settings">
+            <summary>Fine-tune the sound</summary>
             <div class="synth-knob-grid">
               <label class="synth-ctrl" for="sc-breath">
                 <div class="sc-top"><span>Breath</span><output id="so-breath">1.62 kPa</output></div>
@@ -327,15 +376,8 @@ export class SynthBirdEngine {
                 <button type="button" class="synth-tgt-btn" data-target="grit">Grit</button>
               </div>
             </div>
-          </section>
+          </details>
         </div>
-
-        <section class="synth-section synth-kbd-section" aria-label="Interactive QWERTY Keyboard">
-          <div class="synth-piano" id="synth-piano"></div>
-          <div class="synth-legend">
-            <div><b>Z / X</b> Octave (C2–F7) · <b>C / V</b> Breath · <b>Space</b> Hold</div>
-          </div>
-        </section>
       </div>
     `;
 
@@ -500,8 +542,179 @@ export class SynthBirdEngine {
     bindSlider('sc-lfodepth', 'so-lfodepth', (v) => { this.params.lfoDepth = v; });
     bindSlider('sc-lforate', 'so-lforate', (v) => { this.params.lfoRate = v; });
 
+    this.ui.feathers = el.querySelector('#synth-feathers');
+    this.ui.featherPreview = el.querySelector('.synth-colour-preview');
+    this.ui.hexHint = el.querySelector('#synth-hex-hint');
+    this.ui.swatches = [...el.querySelectorAll('[data-feather-color]')];
+    for (const button of this.ui.swatches) {
+      button.addEventListener('click', () => this._setFeatherColor(button.dataset.featherColor));
+    }
+    this.ui.feathers.addEventListener('input', () => {
+      const color = this.ui.feathers.value.trim().replace(/^#?/, '#');
+      if (/^#[0-9a-f]{6}$/i.test(color)) this._setFeatherColor(color);
+    });
+    this.ui.feathers.addEventListener('change', () => {
+      if (this.ui.feathers.value === this.featherColor) return;
+      this.ui.feathers.value = this.featherColor;
+      this.ui.hexHint.textContent = 'Use six hex digits, for example #7857BA.';
+    });
+    this._syncFeatherColor();
+    const explanations = {
+      breath: ['Breath power', 'More air makes the voice stronger and more intense.'],
+      glide: ['Slide between notes', 'Higher values make notes slide into each other. Zero changes pitch immediately.'],
+      detune: ['Voice spacing', 'In Duo, separates the two voices slightly for a fuller sound. In Interval, sets their musical distance.'],
+      grit: ['Raspiness', 'Adds a rough, buzzy edge to the voice.'],
+      pluck: ['Note attack', 'Adds a sharper click at the beginning of each note.'],
+      tube: ['Vocal tube length', 'Changes the resonances that colour the voice. Try short and long settings.'],
+      wah: ['Throat shape', 'Changes the vowel-like colour of the sound.'],
+      lfodepth: ['Wobble amount', 'Controls how strongly the selected sound property moves.'],
+      lforate: ['Wobble speed', 'Controls how quickly that movement repeats.'],
+    };
+    for (const [key, [name, help]] of Object.entries(explanations)) {
+      const input = el.querySelector(`#sc-${key}`);
+      const label = input.closest('label');
+      if (key !== 'detune') label.querySelector('.sc-top span').textContent = name;
+      const hint = document.createElement('small');
+      hint.id = `synth-help-${key}`;
+      hint.textContent = help;
+      label.append(hint);
+      input.setAttribute('aria-describedby', hint.id);
+    }
+    const modes = {duo: 'Two voices together', interval: 'Harmony', drone: 'Steady bass + melody'};
+    for (const button of this.ui.modeBtns) button.textContent = modes[button.dataset.mode];
+    this.ui.birdName = el.querySelector('#synth-bird-name');
+    this.ui.savedBirds = document.getElementById('custom-bird-lineup');
+    this.ui.saveStatus = el.querySelector('#synth-save-status');
+    el.querySelector('#synth-save-bird').addEventListener('click', () => this._saveBird());
+    this._refreshSavedBirds();
     this._bindKeyboardEvents();
     this._syncUI();
+  }
+
+  _loadSavedBird(bird) {
+    this.panicReleaseAll();
+    this.model.driverPlaying = false;
+    const color = /^#[0-9a-f]{6}$/i.test(bird.featherColor || '')
+      ? bird.featherColor : DEFAULT_FEATHER_COLOR;
+    this._setFeatherColor(color);
+    this.params = { ...bird.params };
+    this.voiceMode = bird.voiceMode;
+    this.octave = bird.octave;
+    this.customBirdName = bird.name;
+    this.activePresetIndex = -1;
+    this.ui.birdName.value = bird.name;
+    this._syncUI();
+    this.ui.saveStatus.textContent = `Loaded ${bird.name}.`;
+    this._syncSavedBirdSelection();
+  }
+
+  _setFeatherColor(color) {
+    this.featherColor = color.toLowerCase();
+    this._syncFeatherColor();
+    this._applyAppearance();
+  }
+
+  _syncFeatherColor() {
+    this.ui.feathers.value = this.featherColor;
+    this.ui.featherPreview.style.backgroundColor = this.featherColor;
+    this.ui.hexHint.textContent = '';
+    for (const button of this.ui.swatches) {
+      button.setAttribute('aria-pressed', String(button.dataset.featherColor === this.featherColor));
+    }
+  }
+
+  _applyAppearance() {
+    if (!this.isActiveSpecies) return;
+    const species = this.model.currentSpecies;
+    species.plumage = { ...species.plumage,
+      customColor: this.featherColor, body: this.featherColor,
+      crown: this.featherColor, wing: this.featherColor };
+  }
+
+  _validSavedBird(bird) {
+    const limits = { breath: [.7, 3.6], glideMs: [0, 350], detuneCents: [0, 65],
+      intervalSt: [-24, 24], grit: [0, 1], pluck: [0, 1], tubeMm: [14, 136],
+      wah: [0, 1], lfoRate: [.2, 18], lfoDepth: [0, 1] };
+    return bird && typeof bird.name === 'string' && bird.name.trim().length > 0 && bird.name.length <= 40
+      && ['duo', 'interval', 'drone'].includes(bird.voiceMode)
+      && Number.isInteger(bird.octave) && bird.octave >= 2 && bird.octave <= 6
+      && bird.params && ['wah', 'pitch', 'tube', 'grit'].includes(bird.params.lfoTarget)
+      && Object.entries(limits).every(([key, [min, max]]) =>
+        Number.isFinite(bird.params[key]) && bird.params[key] >= min && bird.params[key] <= max);
+  }
+
+  _refreshSavedBirds() {
+    const lineup = this.ui.savedBirds;
+    const species = SPECIES_PRESETS.find(preset => preset.isSynthBird);
+    const cards = this.savedBirds.map((bird, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.dataset.savedBird = String(index);
+      card.title = bird.name;
+      card.setAttribute('aria-label', bird.name);
+      const art = document.createElement('span');
+      art.className = 'voice-art';
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      art.append(canvas);
+      const name = document.createElement('span');
+      name.className = 'voice-name';
+      const dot = document.createElement('i');
+      dot.setAttribute('aria-hidden', 'true');
+      const caption = document.createElement('span');
+      caption.textContent = bird.name;
+      name.append(dot, caption);
+      card.append(art, name);
+      const color = /^#[0-9a-f]{6}$/i.test(bird.featherColor || '')
+        ? bird.featherColor : DEFAULT_FEATHER_COLOR;
+      drawVoicePortrait(canvas, species, color);
+      card.addEventListener('click', () => this._loadSavedBird(bird));
+      return card;
+    });
+    if (!cards.length) {
+      const empty = document.createElement('span');
+      empty.className = 'custom-birds-empty';
+      empty.textContent = 'Save a bird to add it here.';
+      cards.push(empty);
+    }
+    lineup.replaceChildren(...cards);
+    this._syncSavedBirdSelection();
+  }
+
+  _syncSavedBirdSelection() {
+    for (const card of this.ui.savedBirds?.querySelectorAll('button') ?? []) {
+      const bird = this.savedBirds[Number(card.dataset.savedBird)];
+      card.setAttribute('aria-pressed', String(bird.name === this.customBirdName));
+    }
+  }
+
+  _saveBird() {
+    const name = this.ui.birdName.value.trim();
+    if (!name) {
+      this.ui.saveStatus.textContent = 'Give your bird a name first.';
+      this.ui.birdName.focus();
+      return;
+    }
+    const bird = { name, featherColor: this.featherColor, params: { ...this.params }, voiceMode: this.voiceMode, octave: this.octave };
+    if (!this._validSavedBird(bird)) {
+      this.ui.saveStatus.textContent = 'These settings could not be saved. Choose a patch and try again.';
+      return;
+    }
+    const next = [...this.savedBirds];
+    let index = next.findIndex(saved => saved.name.toLowerCase() === name.toLowerCase());
+    if (index < 0) index = next.length;
+    next[index] = bird;
+    try {
+      localStorage.setItem('birdistic.synthbirds.v1', JSON.stringify(next));
+      this.savedBirds = next;
+      this.customBirdName = name;
+      this.activePresetIndex = -1;
+      this._refreshSavedBirds();
+      this._syncUI();
+      this.ui.saveStatus.textContent = `Saved ${name} in this browser.`;
+    } catch (_) {
+      this.ui.saveStatus.textContent = 'Could not save. Browser storage is unavailable or full.';
+    }
   }
 
   _bindKeyboardEvents() {
@@ -513,7 +726,7 @@ export class SynthBirdEngine {
       'keydown',
       (e) => {
         if (dialog && !dialog.open) return;
-        if (e.code === 'Space' && e.target?.closest?.('button, a')) return;
+        if (e.code === 'Space' && e.target?.closest?.('button, a, summary')) return;
         if (!this.isActiveSpecies) return;
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const tag = e.target?.tagName;
@@ -712,6 +925,9 @@ export class SynthBirdEngine {
   loadPreset(index, silentInit = false) {
     const idx = clamp(index, 0, SYNTHBIRD_PRESETS.length - 1);
     const p = SYNTHBIRD_PRESETS[idx];
+    this.customBirdName = '';
+    this._syncSavedBirdSelection();
+    if (this.ui.birdName) this.ui.birdName.value = '';
     this.activePresetIndex = idx;
     this.voiceMode = p.mode;
     this.octave = p.octave;
@@ -1137,7 +1353,7 @@ export class SynthBirdEngine {
     }
     if (this.ui.mobPresetCur) {
       const p = SYNTHBIRD_PRESETS[this.activePresetIndex];
-      this.ui.mobPresetCur.textContent = `${this.activePresetIndex + 1} ${p.name}`;
+      this.ui.mobPresetCur.textContent = p ? `${this.activePresetIndex + 1} ${p.name}` : this.customBirdName;
     }
 
     if (this.ui.rangeLabel) {
