@@ -60,46 +60,40 @@ export class StudioControls {
       this.refresh();
     });
 
-    for (const id of ['guide', 'help', 'anatomy']) {
-      const dialog = document.getElementById(id + '-dialog');
-      const show = () => {
-        dialog.showModal();
-        if (dialog === this.anatomy) {
-          if (!this.anatomyPortraitsReady) {
-            this.anatomyButtons.forEach((button, index) => {
-              const canvas = button.querySelector('canvas');
-              const source = this.buttons[index]?.querySelector('canvas');
-              if (source) {
-                canvas.width = source.width;
-                canvas.height = source.height;
-                canvas.getContext('2d').drawImage(source, 0, 0);
-              } else {
-                drawVoicePortrait(canvas, SPECIES_PRESETS[index]);
-              }
-            });
-            this.anatomyPortraitsReady = true;
+    document.getElementById('open-anatomy').addEventListener('click', () => {
+      this.anatomy.showModal();
+      if (!this.anatomyPortraitsReady) {
+        this.anatomyButtons.forEach((button, index) => {
+          const canvas = button.querySelector('canvas');
+          const source = this.buttons[index]?.querySelector('canvas');
+          if (source) {
+            canvas.width = source.width;
+            canvas.height = source.height;
+            canvas.getContext('2d').drawImage(source, 0, 0);
+          } else {
+            drawVoicePortrait(canvas, SPECIES_PRESETS[index]);
           }
-          resize();
-          this.refresh();
-          moveAnatomy(true);
-        }
-      };
-      document.getElementById('open-' + id).addEventListener('click', show);
-      const close = () => dialog === this.anatomy ? moveAnatomy(false) : dialog.close();
-      if (dialog === this.anatomy) dialog.addEventListener('cancel', event => {
-        event.preventDefault();
-        close();
-      });
-      dialog.querySelectorAll('[data-close-dialog]').forEach(button => {
-        button.addEventListener('click', close);
-      });
-      dialog.addEventListener('click', event => {
-        if (event.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right ||
-            event.clientY < rect.top || event.clientY > rect.bottom) close();
-      });
-    }
+        });
+        this.anatomyPortraitsReady = true;
+      }
+      resize();
+      this.refresh();
+      moveAnatomy(true);
+    });
+    const closeAnatomy = () => moveAnatomy(false);
+    this.anatomy.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeAnatomy();
+    });
+    this.anatomy.querySelectorAll('[data-close-dialog]').forEach(button => {
+      button.addEventListener('click', closeAnatomy);
+    });
+    this.anatomy.addEventListener('click', event => {
+      if (event.target !== this.anatomy) return;
+      const rect = this.anatomy.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) closeAnatomy();
+    });
 
     this.anatomy.addEventListener('close', () => {
       this.model.activeGrabs.clear();
