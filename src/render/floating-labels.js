@@ -520,10 +520,10 @@ export class FloatingLabelsRenderer {
       const elbowX = isLeft ? lineEndX + effShelf : lineEndX - effShelf;
 
       ctx.strokeStyle = active
-        ? '#216879'
+        ? '#804036'
         : isPortrait
-          ? 'rgba(52, 92, 108, 0.62)'
-          : 'rgba(52, 92, 108, 0.52)';
+          ? 'rgba(119, 77, 51, 0.62)'
+          : 'rgba(119, 77, 51, 0.52)';
       ctx.lineWidth = (active ? (isPortrait ? 0.90 : 1.20) : (isPortrait ? 0.44 : 0.80)) * u;
       ctx.setLineDash([]);
       ctx.beginPath();
@@ -536,8 +536,8 @@ export class FloatingLabelsRenderer {
       ctx.setLineDash([]);
 
       // Open-circle anatomical copperplate nib on the moving tissue
-      ctx.fillStyle = active ? '#317c86' : '#f4fbff';
-      ctx.strokeStyle = active ? '#205762' : '#506f7e';
+      ctx.fillStyle = active ? '#a35b39' : '#fff7e5';
+      ctx.strokeStyle = active ? '#682f36' : '#866447';
       ctx.lineWidth = (isPortrait ? 0.65 : 1.1) * u;
       ctx.beginPath();
       ctx.arc(
@@ -552,7 +552,7 @@ export class FloatingLabelsRenderer {
 
       // Engraved Serif Title + Stabilized Italic Plain-English Description (with soft rag-paper halo for legibility)
       ctx.save();
-      ctx.shadowColor = 'rgba(232, 244, 250, .94)';
+      ctx.shadowColor = 'rgba(255, 243, 221, .94)';
       ctx.shadowBlur = 4.0 * u;
       ctx.textAlign = isLeft ? 'right' : 'left';
       const textX = st.x;
@@ -565,7 +565,7 @@ export class FloatingLabelsRenderer {
         : Math.max(56, isLeft ? textX - 8 : width - textX - 8);
 
       ctx.font = `600 ${titlePx}px ${LABEL_FONT}`;
-      ctx.fillStyle = active ? '#1c6171' : '#223b48';
+      ctx.fillStyle = active ? '#682f36' : '#472c2a';
       if (isPortrait) {
         // Single-line organ label on mobile (no subtext underneath), centered on leader tick
         ctx.textBaseline = 'middle';
@@ -575,7 +575,7 @@ export class FloatingLabelsRenderer {
         ctx.fillText(titleStr, textX, st.y - 3, maxTextW);
         const subStr = this._getStabilizedStatus(spec, safeDt, audioTelemetry, grabbed, false);
         ctx.font = `400 ${subPx}px ${LABEL_FONT}`;
-        ctx.fillStyle = active ? '#236878' : '#456171';
+        ctx.fillStyle = active ? '#854831' : '#705344';
         ctx.fillText(subStr, textX, st.y + 12, maxTextW);
       }
       ctx.restore();

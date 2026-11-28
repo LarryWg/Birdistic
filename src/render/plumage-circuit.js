@@ -96,9 +96,9 @@ function routeBoard(model) {
 }
 
 const styles = {
-  main: { width: .007, color: '#8af8ee' },
-  copper: { width: .0055, color: '#f2bd77' },
-  fine: { width: .0038, color: '#67cedc' },
+  main: { width: .007, color: '#ffda8c' },
+  copper: { width: .0055, color: '#f0a879' },
+  fine: { width: .0038, color: '#e5bb8d' },
 };
 
 // Draw only the part of each polyline reached by a wave, at constant speed
@@ -128,12 +128,12 @@ function drawChip(ctx, point, radius) {
   for (const i of [-1, 0, 1]) {
     ctx.fillRect(-radius * 1.4, i * radius * .55 - .0015, 2.8 * radius, .003);
   }
-  ctx.fillStyle = '#123543';
+  ctx.fillStyle = '#40282c';
   ctx.fillRect(-radius, -radius, 2 * radius, 2 * radius);
   ctx.lineWidth = .0038;
-  ctx.strokeStyle = '#addcce';
+  ctx.strokeStyle = '#f0ce95';
   ctx.strokeRect(-radius, -radius, 2 * radius, 2 * radius);
-  ctx.fillStyle = '#19868c';
+  ctx.fillStyle = '#aa6440';
   ctx.fillRect(-radius * .67, -radius * .65, radius * 1.34, radius * 1.3);
   ctx.fillStyle = '#fbdda0';
   ctx.fillRect(-radius * .33, -radius * .33, radius * .66, radius * .66);
@@ -179,9 +179,9 @@ export class PlumageCircuit {
     // A tinted wave under the traces leaves the feather grain visible.
     const radius = Math.max(.035, age * 1.42);
     const coating = paint.createRadialGradient(root.x, root.y, radius * .63, root.x, root.y, radius);
-    coating.addColorStop(0, 'rgba(9,38,55,.58)');
-    coating.addColorStop(.68, 'rgba(16,67,79,.59)');
-    coating.addColorStop(1, 'rgba(18,93,100,0)');
+    coating.addColorStop(0, 'rgba(49,26,38,.58)');
+    coating.addColorStop(.68, 'rgba(85,43,42,.59)');
+    coating.addColorStop(1, 'rgba(125,66,45,0)');
     paint.fillStyle = coating;
     paint.fillRect(-1.55, -.85, 2.25, 2.1);
     paint.lineJoin = 'round';
@@ -194,7 +194,7 @@ export class PlumageCircuit {
       paint.beginPath();
       section(paint, points, 0, front);
       paint.lineWidth = style.width + .006;
-      paint.strokeStyle = '#123d4c';
+      paint.strokeStyle = '#4c2b33';
       paint.stroke();
       paint.lineWidth = style.width;
       paint.strokeStyle = style.color;
@@ -202,7 +202,7 @@ export class PlumageCircuit {
       const end = points[points.length - 1];
       if (front >= end.distance) {
         const size = kind === 'fine' ? .006 : .009;
-        paint.fillStyle = kind === 'copper' ? '#ffe3a2' : '#d1fff4';
+        paint.fillStyle = kind === 'copper' ? '#ffe3a2' : '#fff1cb';
         paint.fillRect(end.x - size / 2, end.y - size / 2, size, size);
       }
     }
@@ -214,10 +214,10 @@ export class PlumageCircuit {
       paint.beginPath();
       for (const { points } of routes) section(paint, points, head - .115, head);
       paint.lineWidth = .017;
-      paint.strokeStyle = 'rgba(57,233,238,.40)';
+      paint.strokeStyle = 'rgba(255,166,70,.40)';
       paint.stroke();
       paint.lineWidth = .008;
-      paint.strokeStyle = '#89ffeb';
+      paint.strokeStyle = '#ffe09a';
       paint.stroke();
       paint.beginPath();
       for (const { points } of routes) section(paint, points, head - .033, head);
@@ -230,8 +230,8 @@ export class PlumageCircuit {
       const radius = chip === root ? .023 : .020;
       const sinceArrival = (front - chip.distance) / 1.20;
       const glow = paint.createRadialGradient(chip.x, chip.y, 0, chip.x, chip.y, radius * 3.4);
-      glow.addColorStop(0, 'rgba(106,255,235,.72)');
-      glow.addColorStop(1, 'rgba(60,239,229,0)');
+      glow.addColorStop(0, 'rgba(255,202,118,.72)');
+      glow.addColorStop(1, 'rgba(255,184,83,0)');
       paint.fillStyle = glow;
       paint.globalAlpha = .28 + .72 * Math.exp(-3.8 * sinceArrival);
       paint.fillRect(chip.x - radius * 3.4, chip.y - radius * 3.4, radius * 6.8, radius * 6.8);

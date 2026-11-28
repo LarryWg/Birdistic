@@ -25,7 +25,6 @@ export function mountLanding(createStudio) {
     landing.hidden = enter
     workspace.hidden = !enter
     document.body.classList.toggle('is-home', !enter)
-    document.querySelector('meta[name="theme-color"]').content = enter ? '#cedee8' : '#f7f5ec'
     document.title = enter ? 'Birdistic - Birdsong studio' : 'Birdistic - Your music, with wings'
 
     if (enter) {

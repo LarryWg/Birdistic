@@ -1,4 +1,6 @@
+import { applyPlumageRelief, drawLayeredWing } from './plumage-relief.js';
 import { FlightBird } from './flight-bird.js';
+import { SpecimenDepth } from './specimen-depth.js';
 import { drawPerchTree } from './perch-tree.js';
 import { SPECIES_PRESETS } from '../driver/birdsong-presets.js';
 import { SyrinxAnatomyModel } from '../physics/anatomy-model.js';
@@ -22,6 +24,7 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
     this.scene = document.createElement('canvas');
     this.hitArea = null;
     this.flight = new FlightBird();
+    this.depth = new SpecimenDepth();
     this.cachedSpecies = null;
   }
 
@@ -34,26 +37,35 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
     const dpr = ctx.getTransform().a;
     const pixelWidth = Math.round(width * dpr);
     const pixelHeight = Math.round(height * dpr);
-    if (this.cachedSpecies !== currentSpecies || feathers.width !== pixelWidth || feathers.height !== pixelHeight) {
+    const resized = !this.viewport || this.viewport.width !== width || this.viewport.height !== height
+      || this.viewport.dpr !== dpr;
+    if (this.cachedSpecies !== currentSpecies || resized) {
       feathers.width = pixelWidth;
       feathers.height = pixelHeight;
       const paint = feathers.getContext('2d');
       paint.scale(dpr, dpr);
       // Thousands of watercolor and ink strokes remain static between notes.
       // Keep these in one transparent layer; animate the bill and eye on top.
-      this._drawBirdExteriorBack(paint, landmarks, null, { fullPlumage: true, showPerch: false });
-      this.viewport = {width, height};
+      this._drawBirdExteriorBack(paint, landmarks, null, { fullPlumage: true, showPerch: false, showFoldedWing: Boolean(currentSpecies.isSynthBird) });
+      drawLayeredWing(paint, model);
+      applyPlumageRelief(paint, model);
+      this.viewport = {width, height, dpr};
       this.measureHitArea(width, height);
 
-      this.scene.width = pixelWidth;
-      this.scene.height = pixelHeight;
-      const scene = this.scene.getContext('2d');
-      scene.scale(dpr, dpr);
-      drawPerchTree(scene, this);
+      this.depth.rebuild(this, width, height, dpr);
+      // The supporting limb is shared. Only the lyrebird uses a wider camera.
+      if (resized || this.cachedSpecies?.plumage.hasLyreTail !== currentSpecies.plumage.hasLyreTail) {
+        this.scene.width = pixelWidth;
+        this.scene.height = pixelHeight;
+        const scene = this.scene.getContext('2d');
+        scene.scale(dpr, dpr);
+        drawPerchTree(scene, this, 'front');
+      }
       this.flight.invalidate();
       this.cachedSpecies = currentSpecies;
     }
     ctx.clearRect(0, 0, width, height);
+    this.depth.draw(ctx, width, height, scale, hideBird);
     ctx.drawImage(this.scene, 0, 0, width, height);
     if (hideBird) return;
     const singing = (telemetry?.activeL || telemetry?.activeR) && model.dofs.pSub.value > 0.55;
@@ -66,7 +78,7 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
       const tip = model.getPartAnchorNorm('beak');
       const origin = model.toScreen(tip.nx + 0.035, tip.ny);
       ctx.save();
-      ctx.strokeStyle = '#39899a';
+      ctx.strokeStyle = '#a4603b';
       ctx.lineWidth = Math.max(1, scale * 0.006);
       ctx.lineCap = 'round';
       for (const offset of [0, 0.5]) {
@@ -82,7 +94,7 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
 
   drawFeatheredBird(ctx, width, height, face) {
     ctx.drawImage(this.feathers, 0, 0, width, height);
-    this._drawBirdFaceAndFeet(ctx, face, null);
+    this._drawBirdFaceAndFeet(ctx, face, null, {roundPerch: true});
   }
 
   drawFlightPose(ctx, rectangle, progress) {
@@ -142,6 +154,8 @@ export function drawVoicePortrait(canvas, species) {
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   Object.assign(portraitModel.layout, portraitCamera(width, height, species));
-  portraitRenderer._drawBirdExteriorBack(ctx, portraitModel.landmarks, null, { fullPlumage: true });
+  portraitRenderer._drawBirdExteriorBack(ctx, portraitModel.landmarks, null, { fullPlumage: true, showFoldedWing: Boolean(species.isSynthBird) });
+  drawLayeredWing(ctx, portraitModel);
+  applyPlumageRelief(ctx, portraitModel);
   portraitRenderer._drawBirdFaceAndFeet(ctx, portraitModel.landmarks, null);
 }

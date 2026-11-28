@@ -191,6 +191,9 @@ export class SongPlayer {
         try {
           decoded = await decoder.decodeAudioData(buffer);
         } catch {
+          if (file.type === 'video/mp4' || /\.mp4$/i.test(file.name)) {
+            throw new Error('Couldn’t read the MP4 audio track. Try exporting the audio as MP3 or WAV.');
+          }
           throw new Error('Couldn’t read that recording. Try an MP3, WAV, or MIDI file.');
         }
         if (job.signal.aborted) return;

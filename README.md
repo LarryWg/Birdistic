@@ -36,12 +36,3 @@ Build either release from the same directory.
 ```sh
 npm run build             # dist/
 npm run build:standalone  # Birdistic.html
-```
-
-## Credits and reuse
-
-The bird model, interactive anatomy, and physical voice simulation are adapted from Kaloyan Kolev’s [Inside a Songbird’s Voice](https://ai.studio/apps/d65b7cc3-b6d6-4724-b241-6f3fa22a2d9e). The author invited remixes. The supplied export did not include license terms for public source redistribution. Confirm those terms before publishing the reused code or the standalone HTML.
-
-The studio and anatomy cards adapt [React Bits Tilted Card](https://reactbits.dev/components/tilted-card) and use the Motion spring. The forked branch was drawn for Birdistic, with [Scalpless](https://github.com/lamoanky/Scalpless) as a visual reference. The interface uses Inter. The welcome title adapts [Magic UI Morphing Text](https://magicui.design/docs/components/morphing-text), the effect used by [Splat](https://github.com/akashngb/splat).
-
-Bundled notices are available for [React Bits](public/licenses/React-Bits.txt), [Motion](public/licenses/Motion.txt), [Magic UI](public/licenses/Magic-UI.txt), and [Inter](public/licenses/Inter-OFL-1.1.txt). The standalone file embeds the same notices.

@@ -1,3 +1,5 @@
+import { applyPlumageRelief } from './plumage-relief.js';
+
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -156,8 +158,7 @@ export class FlightBird {
     ctx.scale(rectangle.width / w, rectangle.height / h);
     ctx.translate(-left, -top);
     const perched = () => {
-      ctx.drawImage(bird.feathers, 0, 0, width, height);
-      bird._drawBirdFaceAndFeet(ctx, model.landmarks, null);
+      bird.drawFeatheredBird(ctx, width, height, model.landmarks);
     };
     if (progress <= 0 || progress >= 1) {
       perched();
@@ -173,7 +174,8 @@ export class FlightBird {
       paint.scale(body.width / w, body.height / h);
       paint.translate(-left, -top);
       bird._drawBirdExteriorBack(paint, model.landmarks, null,
-        {fullPlumage: true, showPerch: false, showFoldedWing: false});
+        {fullPlumage: true, showPerch: false, showFoldedWing: false, showLegPlumage: false});
+      applyPlumageRelief(paint, model, {foldedWing: false});
       bird._drawBirdFaceAndFeet(paint, model.landmarks, null, {showFeet: false});
       this.body = body;
     }

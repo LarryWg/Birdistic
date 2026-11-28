@@ -79,14 +79,14 @@ export class MelodyWaveform {
     const { ctx, width, height } = this;
     this.lastColumn = Math.round(this.fraction * this.canvas.width);
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = '#688696';
+    ctx.strokeStyle = '#ac815d';
     ctx.stroke(this.bars);
     if (!this.fraction) return;
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, width * this.fraction, height);
     ctx.clip();
-    ctx.strokeStyle = '#22566c';
+    ctx.strokeStyle = '#682f36';
     ctx.stroke(this.bars);
     ctx.restore();
   }

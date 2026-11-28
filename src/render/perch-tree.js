@@ -1,68 +1,29 @@
-// Everything is placed in the bird's camera coordinates. The two foot
-// anchors determine the upper surface of the perch for every species.
-export function drawPerchTree(ctx, renderer) {
-  const model = renderer.model;
-  const {scale} = model.layout;
-  const rng = seededRandom(1205);
-  const unit = scale / 220;
-  const p = (x, y, radius) => {
-    const point = model.toScreen(x, y);
-    return [point.x, point.y, radius * scale];
-  };
-  const wood = points => paintLimb(ctx, points, unit, rng);
+// The two central knots remain level with the studio and anatomical foot anchors.
+// Each control contains screen-plane x/y, section radius, and depth toward the camera.
+const mainBough = [
+  [-1.038, .807, .062, .075], [-.972, .828, .076, .045],
+  [-.858, .876, .067, -.040], [-.735, .900, .078, -.084],
+  [-.631, .854, .082, -.091], [-.534, .804, .069, -.048],
+  [-.424, .805, .057, .010], [-.305, .777, .047, .032],
+  [-.130, .725, .041, .020], [-.022, .718, .040, .011],
+  [.136, .7135, .0375, .011], [.252, .719, .036, -.004],
+  [.345, .711, .039, -.031], [.479, .666, .032, -.054],
+  [.605, .659, .023, -.048], [.700, .629, .016, -.022],
+  [.784, .590, .012, .025], [.879, .588, .008, .057],
+  [.954, .557, .0045, .093], [1.001, .560, .0013, .101],
+];
 
-  // Diffuse blue-grey grounding, with narrower contact shadows beneath the
-  // two low forks. The gradient fades into the transparent stage at its edge.
-  function shadow(x, y, rx, ry, opacity) {
-    const point = model.toScreen(x, y);
-    ctx.save();
-    ctx.translate(point.x, point.y);
-    ctx.scale(rx * scale, ry * scale);
-    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    shade.addColorStop(0, 'rgba(67,89,101,' + opacity + ')');
-    shade.addColorStop(0.56, 'rgba(87,110,123,' + (opacity * 0.45) + ')');
-    shade.addColorStop(1, 'rgba(103,125,137,0)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-  }
-  shadow(-0.05, 0.960, 1.04, 0.085, 0.17);
-  shadow(-0.56, 0.94, 0.32, 0.040, 0.13);
-  shadow(0.42, 0.943, 0.23, 0.031, 0.11);
-
-  // Lateral twigs sit behind the main limb. The fork tips taper to intact
-  // buds and the shaded underside follows the rise of the central bough.
-  wood([p(-0.52, 0.799, 0.038), p(-0.685, 0.738, 0.027), p(-0.760, 0.625, 0.017),
-    p(-0.846, 0.586, 0.010), p(-0.903, 0.505, 0.003), p(-0.962, 0.467, 0.0009)]);
-  wood([p(-0.800, 0.600, 0.010), p(-0.844, 0.632, 0.007), p(-0.920, 0.623, 0.001)]);
-  wood([p(0.29, 0.710, 0.022), p(0.428, 0.750, 0.018), p(0.476, 0.855, 0.014),
-    p(0.548, 0.901, 0.009), p(0.604, 0.886, 0.003)]);
-  wood([p(0.48, 0.677, 0.018), p(0.576, 0.578, 0.014), p(0.675, 0.557, 0.009),
-    p(0.738, 0.454, 0.003), p(0.795, 0.422, 0.001)]);
-
-  wood([p(-1.095, 0.773, 0.001), p(-1.018, 0.800, 0.010), p(-0.866, 0.811, 0.022),
-    p(-0.731, 0.880, 0.038), p(-0.620, 0.855, 0.048), p(-0.528, 0.786, 0.051),
-    p(-0.405, 0.791, 0.038), p(-0.230, 0.758, 0.031),
-    p(-0.022, 0.678 + 0.030, 0.030), p(0.136, 0.676 + 0.027, 0.027),
-    p(0.292, 0.710, 0.026), p(0.475, 0.677, 0.023), p(0.658, 0.663, 0.017),
-    p(0.796, 0.609, 0.011), p(0.914, 0.609, 0.006), p(0.984, 0.584, 0.001)]);
-  const flora = model.currentSpecies.plumage.botanicalType;
-  function leaf(x, y, angle, length, shade = false) {
-    if (flora === 'treefern') {
-      renderer._drawTreeFernFrond(ctx, x, y, angle, length, 1, shade ? 0.85 : 1);
-    } else if (flora === 'wattle') {
-      renderer._drawPhyllodeLeaf(ctx, x, y, angle, length, shade ? 0.85 : 1);
-    } else {
-      renderer._drawBotanicalLeaf(ctx, x, y, angle, length,
-        length * (flora === 'mallow' ? 0.42 : 0.28),
-        shade ? '#75836a' : '#869377', shade ? '#969a7d' : '#a9ab82',
-        shade ? -1 : 1, flora === 'mallow');
-    }
-  }
-  leaf(0.695, 0.530, -1.50, 0.136, true);
-  leaf(0.750, 0.450, -0.20, 0.15);
-  leaf(-0.898, 0.513, -2.34, 0.100, true);
-}
+const forks = [
+  [[-.664,.879,.051,-.09],[-.701,.788,.039,-.13],[-.777,.716,.027,-.17],
+    [-.827,.642,.018,-.15],[-.911,.608,.011,-.12],[-.949,.543,.005,-.08],[-1.009,.521,.001,-.06]],
+  [[-.828,.645,.011,-.15],[-.836,.588,.007,-.19],[-.805,.528,.002,-.21]],
+  [[.304,.72,.028,-.03],[.383,.769,.023,.016],[.407,.852,.018,.042],
+    [.479,.917,.016,.083],[.552,.948,.010,.116],[.603,.93,.002,.128]],
+  [[.452,.680,.023,-.05],[.496,.607,.018,-.09],[.573,.573,.013,-.10],
+    [.630,.516,.008,-.07],[.639,.467,.0032,-.04],[.685,.432,.001,-.01]],
+  [[.580,.566,.009,-.10],[.656,.563,.006,-.14],[.719,.520,.0015,-.15]],
+];
+const TAU = Math.PI * 2;
 
 function seededRandom(seed) {
   return () => {
@@ -71,146 +32,332 @@ function seededRandom(seed) {
   };
 }
 
-// A Catmull–Rom spine defines a smoothly tapering round limb. Each sample
-// carries its screen normal so bark furrows turn around bends with the wood.
-function traceLimb(points, unit) {
-  const result = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[Math.max(0, i - 1)];
-    const b = points[i];
-    const c = points[i + 1];
-    const d = points[Math.min(points.length - 1, i + 2)];
-    const count = Math.max(4, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / (6 * unit)));
-    for (let s = 0; s <= count; s++) {
-      if (i > 0 && s === 0) continue;
-      const t = s / count;
-      function interpolate(k) {
-        const v = (c[k] - a[k]) * 0.5;
-        const w = (d[k] - b[k]) * 0.5;
-        return b[k] + t * (v + t * (3 * (c[k] - b[k]) - 2 * v - w
-          + t * (2 * (b[k] - c[k]) + v + w)));
-      }
-      result.push({x: interpolate(0), y: interpolate(1), r: interpolate(2)});
-    }
-  }
-  let distance = 0;
-  for (let i = 0; i < result.length; i++) {
-    const a = result[Math.max(0, i - 1)], b = result[Math.min(result.length - 1, i + 1)];
-    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy) || 1;
-    const point = result[i];
-    distance += Math.hypot(point.x - a.x, point.y - a.y) / unit;
-    point.nx = dy / length;
-    point.ny = -dx / length;
-    point.r *= 1 + 0.035 * Math.sin(distance * 0.15) + 0.014 * Math.sin(distance * 0.61);
-    point.distance = distance;
-  }
-  return result;
+function shadow(ctx, x, y, rx, ry, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shade.addColorStop(0, 'rgba(77,49,39,' + alpha + ')');
+  shade.addColorStop(.48, 'rgba(101,69,48,' + alpha * .48 + ')');
+  shade.addColorStop(1, 'rgba(138,100,72,0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
 }
 
-function edge(ctx, point, fraction, move) {
-  const x = point.x + point.nx * point.r * fraction;
-  const y = point.y + point.ny * point.r * fraction;
+// Interpolate before constructing the local radial basis, so the section turns
+// continuously through the fork. Its near-facing vector tilts out of the page.
+function tubeSpine(controls) {
+  const spine = [];
+  for (let i = 0; i + 1 < controls.length; i++) {
+    const a = controls[Math.max(0, i - 1)], b = controls[i];
+    const c = controls[i + 1], d = controls[Math.min(controls.length - 1, i + 2)];
+    const count = Math.max(3, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / .018));
+    for (let j = i === 0 ? 0 : 1; j <= count; j++) {
+      const t = j / count;
+      const [x, y, r, z] = b.map((value, k) => {
+        const v = (c[k] - a[k]) / 2, w = (d[k] - b[k]) / 2;
+        const delta = c[k] - value;
+        return value + t * (v + t * (3 * delta - 2 * v - w + t * (v + w - 2 * delta)));
+      });
+      spine.push({x,y,r,z});
+    }
+  }
+  let travel = 0;
+  for (let i = 0; i < spine.length; i++) {
+    const p = spine[i], prev = spine[Math.max(0, i - 1)], next = spine[Math.min(spine.length - 1, i + 1)];
+    const dx = next.x - prev.x, dy = next.y - prev.y, dz = next.z - prev.z;
+    const screenLen = Math.hypot(dx, dy) || 1, spaceLen = Math.hypot(screenLen, dz);
+    travel += Math.hypot(p.x - prev.x, p.y - prev.y, p.z - prev.z);
+    p.s = travel;
+    p.nx = dy / screenLen;
+    p.ny = -dx / screenLen;
+    p.bx = -dx / screenLen * dz / spaceLen;
+    p.by = -dy / screenLen * dz / spaceLen;
+    p.bz = screenLen / spaceLen;
+  }
+  return spine;
+}
+
+function vertex(p, u) {
+  const front = Math.sqrt(Math.max(0, 1 - u * u));
+  return [p.x + p.r * (p.nx * u + p.bx * front), p.y + p.r * (p.ny * u + p.by * front)];
+}
+
+function edge(ctx, p, u, move = false) {
+  const [x, y] = vertex(p, u);
   if (move) ctx.moveTo(x, y);
   else ctx.lineTo(x, y);
 }
 
-function paintLimb(ctx, controls, unit, rng) {
-  const spine = traceLimb(controls, unit);
-  const last = spine.length - 1;
+function surfaceColor(p, u, seed) {
+  const front = Math.sqrt(Math.max(0, 1 - u * u));
+  const nx = p.nx * u + p.bx * front, ny = p.ny * u + p.by * front;
+  const nz = p.bz * front;
+  const diffuse = Math.max(0, -.44 * nx - .76 * ny + .48 * nz);
+  const spec = Math.pow(Math.max(0, -.25 * nx - .44 * ny + .86 * nz), 13);
+  const growth = Math.sin(p.s * 9.1 + seed) * 3.5 + Math.sin(p.s * 29 + seed) * 1.4;
+  const curl = Math.cos(16 * Math.asin(u) + 4 * p.s + .9 * Math.sin(6 * p.s + seed));
+  const light = Math.min(1, diffuse) ** .85;
+  const red = 63 + 110 * light + 22 * spec + growth + curl * 2.4;
+  const green = 54 + 68 * light + 22 * spec + growth * .75 + curl * 1.8;
+  const blue = 57 + 33 * light + 16 * spec + growth * .4 + curl;
+  return 'rgb(' + [red,green,blue].map(Math.round).join(',') + ')';
+}
+
+// An irregular grain line rises and falls over the cylindrical face. Long
+// fibers bend apart near a knot, while tiny interruptions break up the bark.
+function grainAcross(p, across, phase, total) {
+  const s = p.s / total;
+  const knot = Math.exp(-(((s - .255) / .046) ** 2));
+  const split = .20 * across / (Math.abs(across) + .15) * knot;
+  return Math.max(-.99, Math.min(.99, across + split +
+    .091 * Math.sin(6.7 * p.s + phase) + .033 * Math.sin(15 * p.s - phase)));
+}
+
+function markGrain(ctx, spine, rng, heavy) {
+  const last = spine.length - 1, total = spine[last].s;
+  for (let line = 0; line < (heavy ? 18 : 9); line++) {
+    const lane = -1 + 2 * (line + rng()) / (heavy ? 18 : 9);
+    const phase = rng() * TAU;
+    let start = Math.floor(rng() * 5);
+    while (start < last - 1) {
+      const end = Math.min(last, start + 2 + Math.floor(rng() * (heavy ? 15 : 9)));
+      const girth = spine[(start + end) >> 1].r;
+      if (girth < .008) break;
+      const groove = rng() < .64, strength = groove ? rng() * .22 + .16 : rng() * .28 + .08;
+      ctx.strokeStyle = groove ? 'rgba(60,34,37,' + strength + ')' : 'rgba(240,189,137,' + strength + ')';
+      ctx.lineWidth = Math.min(.0053, girth * (.025 + rng() * .055));
+      ctx.beginPath();
+      for (let j = start; j <= end; j++) {
+        edge(ctx, spine[j], grainAcross(spine[j],lane,phase,total), j === start);
+      }
+      ctx.stroke();
+      start = end + 1 + Math.floor(rng() * 5);
+    }
+  }
+  if (!heavy) return;
+  // Dry lenticels lie across the fibers. Their brighter lower lip casts a
+  // minute shadow when the bark curls outward.
+  for (let i = 3; i < last - 2; i += 2) {
+    const p = spine[i];
+    if (p.r < .019 || rng() < .39) continue;
+    const u = rng() * 1.6 - .8, [x,y] = vertex(p, u);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(Math.atan2(p.nx,-p.ny) + (rng() - .5) * .3);
+    const w = p.r * (.07 + rng() * .15), h = w * .44;
+    ctx.beginPath();
+    ctx.moveTo(-w, -h * .22);
+    ctx.bezierCurveTo(-w * .6,-h,w * .4,-h,w,0);
+    ctx.quadraticCurveTo(0,h * .68,-w,-h * .22);
+    ctx.fillStyle = 'rgba(55,39,43,.50)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-w,0);
+    ctx.quadraticCurveTo(-w * .1,h * 1.1,w,.0005);
+    ctx.strokeStyle = 'rgba(225,169,124,.48)';
+    ctx.lineWidth = .0018;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function knot(ctx, p, rad) {
+  const [x,y] = vertex(p, -.14);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(Math.atan2(p.nx,-p.ny) - .05);
+  ctx.scale(rad,rad);
+  for (let i = 4; i > 0; i--) {
+    const k = i / 4;
+    ctx.beginPath();
+    ctx.moveTo(-1.4*k,.03);
+    ctx.bezierCurveTo(-.65*k,-.43*k,.42*k,-.66*k,1.65*k,-.1);
+    ctx.bezierCurveTo(.61*k,.39*k,-.30*k,.57*k,-1.4*k,.03);
+    ctx.fillStyle = ['#573d3b','#7b4c39','#925d40','#9d704f'][i-1];
+    ctx.fill();
+    ctx.strokeStyle = i === 4 ? 'rgba(217,155,101,.75)' : 'rgba(80,52,43,.70)';
+    ctx.lineWidth = .065;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function barkFlake(ctx, spine, start, count, lane, spread) {
+  const end = Math.min(spine.length - 1, start + count);
+  const ridge = (i, upper) => {
+    const t = (i - start) / (end - start);
+    const width = Math.sin(t * Math.PI) * spread;
+    const meander = .055 * Math.sin(t * 5) - .030 * Math.cos(16 * t);
+    return lane + meander + width * (upper ? 1 + .18 * Math.sin(31 * t) : -.48);
+  };
+  ctx.beginPath();
+  for (let i = start; i <= end; i++) edge(ctx,spine[i],ridge(i,true),i === start);
+  for (let i = end; i >= start; i--) edge(ctx,spine[i],ridge(i,false));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(193,143,100,.39)';
+  ctx.fill();
+  ctx.beginPath();
+  for (let i = start + 1; i < end; i++) edge(ctx,spine[i],ridge(i,false),i === start + 1);
+  ctx.lineWidth = .0025;
+  ctx.strokeStyle = 'rgba(76,46,40,.63)';
+  ctx.stroke();
+  ctx.beginPath();
+  for (let i = start; i <= end; i++) edge(ctx,spine[i],ridge(i,true),i === start);
+  ctx.strokeStyle = 'rgba(238,191,141,.53)';
+  ctx.lineWidth = .0020;
+  ctx.stroke();
+}
+
+function paintTube(ctx, points, rng, heavy = false) {
+  const spine = tubeSpine(points), last = spine.length - 1, seed = rng() * TAU;
   ctx.save();
   ctx.beginPath();
-  spine.forEach((point, i) => edge(ctx, point, 1, i === 0));
-  for (let i = last; i >= 0; i--) edge(ctx, spine[i], -1, false);
+  spine.forEach((p,i) => edge(ctx,p,1,i === 0));
+  for (let i = last; i >= 0; i--) edge(ctx,spine[i],-1);
   ctx.closePath();
-  ctx.fillStyle = '#4c4939';
+  ctx.fillStyle = '#60473f';
   ctx.fill();
   ctx.clip();
-
-  // Light from above-right models a rounded section. The right side of an
-  // upright trunk and the upper surface of a horizontal limb catch the sun.
+  // Per-section illumination includes the camera-facing normal. A small
+  // overlap between adjacent strips closes antialias seams in the taper.
   for (let i = 1; i <= last; i++) {
-    const a = spine[i - 1], b = spine[i];
-    const grad = ctx.createLinearGradient(a.x - a.nx * a.r, a.y - a.ny * a.r,
-      a.x + a.nx * a.r, a.y + a.ny * a.r);
-    for (let k = 0; k <= 8; k++) {
-      const across = k / 4 - 1;
-      const front = Math.sqrt(Math.max(0, 1 - across * across));
-      const light = Math.max(0, across * (a.nx * 0.50 - a.ny * 0.69) + front * 0.50);
-      grad.addColorStop(k / 8, 'rgb(' + [44 + 88 * light, 47 + 72 * light, 37 + 48 * light].map(Math.round).join(',') + ')');
-    }
+    const a = spine[i-1], b = spine[i];
+    const top = vertex(a,1), bottom = vertex(a,-1);
+    const shade = ctx.createLinearGradient(...bottom,...top);
+    for (let j = 0; j <= 10; j++) shade.addColorStop(j/10, surfaceColor(a,j/5-1,seed));
     ctx.beginPath();
-    edge(ctx, a, 1, true); edge(ctx, b, 1, false);
-    edge(ctx, b, -1, false); edge(ctx, a, -1, false);
+    edge(ctx,a,1,true); edge(ctx,b,1); edge(ctx,b,-1); edge(ctx,a,-1);
     ctx.closePath();
-    ctx.fillStyle = ctx.strokeStyle = grad;
-    ctx.lineWidth = 0.7 * unit;
+    ctx.fillStyle = ctx.strokeStyle = shade;
+    ctx.lineWidth = .0026;
     ctx.fill();
     ctx.stroke();
   }
-
-  // Uneven broken fissures and the sunlit lips of bark plates. Length and
-  // depth increase with branch girth; younger twigs keep smooth skin.
   ctx.lineCap = 'round';
-  for (let i = 0; i < last; i++) {
-    const girth = spine[i].r / unit;
-    const marks = Math.ceil(girth * 0.43);
-    for (let m = 0; m < marks; m++) {
-      const across = rng() * 2 - 1;
-      const n = Math.min(last, i + 1 + Math.floor(rng() * Math.min(6, girth * 0.24)));
-      const phase = rng() * Math.PI * 2;
-      const drift = (rng() - 0.5) * 0.10;
-      const width = unit * (0.34 + rng() * Math.min(2.3, girth * 0.113));
-      const dark = rng() < 0.56;
-      const lightFacing = across * (spine[i].nx * 0.50 - spine[i].ny * 0.69);
-      ctx.strokeStyle = dark ? 'rgba(25,27,21,0.32)'
-        : lightFacing > 0 ? 'rgba(197,179,133,0.28)' : 'rgba(155,150,121,0.15)';
-      ctx.lineWidth = dark ? width : Math.max(0.4 * unit, width * 0.54);
-      ctx.beginPath();
-      for (let j = i; j <= n; j++) {
-        const u = (j - i) / (n - i);
-        const bump = 0.045 * Math.sin(phase + spine[j].distance * 0.104);
-        edge(ctx, spine[j], across + drift * u + bump, j === i);
-      }
-      ctx.stroke();
-    }
+  markGrain(ctx,spine,rng,heavy);
+  if (heavy) {
+    barkFlake(ctx,spine,Math.floor(last * .067),9,.37,.21);
+    barkFlake(ctx,spine,Math.floor(last * .34),7,.01,.23);
+    barkFlake(ctx,spine,Math.floor(last * .67),8,-.38,.17);
+    knot(ctx,spine[Math.floor(last * .255)],.026);
   }
-  // Old branch scars interrupt the lengthwise grain. Small grey-green
-  // lichens gather on the lit rim of the larger, slower-growing branches.
-  for (let i = 7; i < last - 2; i += 5 + Math.floor(rng() * 9)) {
-    const point = spine[i], radius = point.r;
-    if (radius < unit * 7) continue;
-    const facing = Math.sign(point.nx * 0.50 - point.ny * 0.69);
-    const across = (0.45 + rng() * 0.46) * facing;
-    ctx.save();
-    ctx.translate(point.x + point.nx * radius * across, point.y + point.ny * radius * across);
-    ctx.rotate(Math.atan2(point.nx, -point.ny));
-    for (let l = 0; l < 12; l++) {
-      const x = (rng() - 0.5) * radius * 1.05;
-      const y = (rng() - 0.5) * radius * 0.24;
-      const size = unit * (0.55 + rng() * 1.7);
-      ctx.fillStyle = l % 4 === 0 ? 'rgba(177,180,147,.45)' : 'rgba(137,152,127,.42)';
-      ctx.beginPath();
-      ctx.ellipse(x, y, size * 1.5, size, rng(), 0, 2 * Math.PI);
-      ctx.fill();
-    }
-    ctx.restore();
+  ctx.restore();
+  return spine;
+}
+
+function exposedEnd(ctx, p) {
+  // A short, oblique break exposes the lighter sapwood inside the bark.
+  ctx.save();
+  ctx.translate(p.x,p.y);
+  ctx.rotate(Math.atan2(p.nx,-p.ny) - .11);
+  ctx.scale(p.r * .50,p.r);
+  const perimeter = new Path2D();
+  for (let i = 0; i < 48; i++) {
+    const a = i / 48 * TAU;
+    const r = 1 + .024 * Math.sin(5*a) + .019 * Math.cos(9*a+.4);
+    const x = r * Math.cos(a), y = r * Math.sin(a);
+    if (!i) perimeter.moveTo(x,y);
+    else perimeter.lineTo(x,y);
   }
-  if (Math.max(...controls.map(point => point[2])) > 10 * unit) {
-    const point = spine[Math.floor(last * 0.26)], r = point.r;
-    ctx.save();
-    ctx.translate(point.x - point.nx * r * 0.08, point.y - point.ny * r * 0.08);
-    ctx.rotate(Math.atan2(point.nx, -point.ny) - 0.14);
-    for (let ring = 3; ring >= 1; ring--) {
-      ctx.beginPath();
-      const rad = r * ring / 4;
-      ctx.ellipse(0, 0, rad * 1.26, rad * 0.33, 0, 0, Math.PI * 2);
-      ctx.fillStyle = ring === 1 ? 'rgba(35,34,24,0.65)' : 'rgba(107,97,67,0.42)';
-      ctx.fill();
-      ctx.lineWidth = unit;
-      ctx.strokeStyle = 'rgba(53,50,34,0.65)';
-      ctx.stroke();
+  perimeter.closePath();
+  ctx.fillStyle = '#5b403d';
+  ctx.fill(perimeter);
+  ctx.clip(perimeter);
+  ctx.scale(.90,.925);
+  const wood = ctx.createLinearGradient(-.6,-1,.6,1);
+  wood.addColorStop(0,'#e0b68b'); wood.addColorStop(.48,'#c69165'); wood.addColorStop(1,'#93664d');
+  ctx.fillStyle = wood;
+  ctx.fill(perimeter);
+  for (let ring = 1; ring <= 6; ring++) {
+    const r = .14 * ring;
+    ctx.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const a = i / 36 * TAU;
+      const radius = r * (1 + .055 * Math.sin(3*a+.7) + .022 * Math.cos(6*a+ring));
+      const x = -.11 + radius * Math.cos(a), y = .12 + radius * Math.sin(a) * .95;
+      if (!i) ctx.moveTo(x,y); else ctx.lineTo(x,y);
     }
-    ctx.restore();
+    ctx.strokeStyle = ring % 2 ? 'rgba(109,64,47,.72)' : 'rgba(130,79,53,.55)';
+    ctx.lineWidth = .029;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(-.78,-.78); ctx.lineTo(-.54,-.4); ctx.lineTo(-.60,-.26); ctx.lineTo(-.27,-.03);
+  ctx.moveTo(.47,.97); ctx.lineTo(.50,.68); ctx.lineTo(.32,.47);
+  ctx.lineWidth = .045; ctx.strokeStyle = '#79523f'; ctx.stroke();
+  ctx.restore();
+}
+
+const leafTones = {
+  wattle: ['#647c63','#99a77d','#c2c399'],
+  mallow: ['#627665','#8d9c73','#bdc095'],
+  treefern: ['#556e60','#84987b','#bbc6a1'],
+  default: ['#596e62','#869970','#c1c798'],
+};
+
+function leaf(ctx, x, y, angle, length, width, tones, turn = 1) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.scale(length,width);
+  // The central ridge climbs above the tip. Two continuous color planes
+  // taper into one curled point, so the blades read at small scene sizes.
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.bezierCurveTo(.24,-.90,.59,-1.04,1,-.12*turn);
+  ctx.bezierCurveTo(.78,.57,.45,.81,0,0);
+  ctx.closePath();
+  const body = ctx.createLinearGradient(.25,-.75,.64,.75);
+  body.addColorStop(0,tones[2]); body.addColorStop(.52,tones[1]); body.addColorStop(1,tones[0]);
+  ctx.fillStyle = body;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.bezierCurveTo(.33,.18*turn,.68,-.22*turn,1,-.12*turn);
+  ctx.lineTo(1,1); ctx.lineTo(0,1); ctx.closePath();
+  ctx.fillStyle = 'rgba(54,80,69,.26)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(63,85,66,.30)';
+  ctx.lineWidth = .010;
+  for (const n of [.22,.42,.59,.73]) {
+    ctx.beginPath(); ctx.moveTo(n,0); ctx.quadraticCurveTo(n+.12,.26,n+.22,.43);
+    ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(.02,0); ctx.bezierCurveTo(.35,.18*turn,.70,-.22*turn,.96,-.115*turn);
+  ctx.strokeStyle = 'rgba(215,215,168,.96)'; ctx.lineWidth = .017; ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+}
+
+export function drawPerchTree(ctx, renderer, layer = 'all') {
+  const model = renderer.model, origin = model.toScreen(0,0);
+  ctx.save();
+  ctx.translate(origin.x,origin.y);
+  ctx.scale(model.layout.scale,model.layout.scale);
+
+  if (layer !== 'front') {
+    shadow(ctx,.075,.970,1.03,.089,.17);
+    shadow(ctx,.526,.959,.17,.018,.24);
+    forks.forEach((limb,i) => paintTube(ctx,limb,seededRandom(1806 + 997*i)));
+
+    const type = model.currentSpecies.plumage.botanicalType;
+    const tones = leafTones[type] || leafTones.default;
+    const bladeWidth = type === 'wattle' ? .023 : type === 'mallow' ? .043 : .034;
+    leaf(ctx,-.949,.542,-2.31,.118,bladeWidth*.80,tones,-1);
+    leaf(ctx,-.815,.547,-1.21,.074,bladeWidth*.53,tones);
+    leaf(ctx,.637,.469,-1.64,.172,bladeWidth*.98,tones);
+    leaf(ctx,.676,.438,-.23,.150,bladeWidth,tones,-1);
+    leaf(ctx,.702,.530,.21,.093,bladeWidth*.58,tones);
+  }
+  // The fork roots terminate inside the solid front bough. The rear image
+  // can move slightly with the camera without separating their junctions.
+  if (layer !== 'rear') {
+    shadow(ctx,-.67,.972,.39,.032,.34);
+    const main = paintTube(ctx,mainBough,seededRandom(2206),true);
+    exposedEnd(ctx,main[0]);
   }
   ctx.restore();
 }

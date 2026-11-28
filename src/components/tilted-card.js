@@ -5,7 +5,7 @@ const NEUTRAL = [0, 0, 1];
 const SPRING = { damping: 30, stiffness: 100, mass: 2, restDelta: 0.0001, restSpeed: 0.001 };
 const fraction = value => Math.max(0, Math.min(1, value));
 
-function mountCard(host) {
+function mountCard(host, onTilt) {
   const surface = host.querySelector('[data-tilt-surface]');
   const precise = host.dataset.tiltedCard === 'anatomy';
   const degrees = precise ? 2.5 : 7;
@@ -23,6 +23,7 @@ function mountCard(host) {
 
   function paint() {
     const [rx, ry, scale] = pose;
+    onTilt?.(ry / degrees, -rx / degrees);
     const flat = rx === 0 && ry === 0 && scale === 1;
     surface.style.transform = flat ? '' : `rotateX(${rx}deg) rotateY(${ry}deg) scale(${scale})`;
     surface.style.setProperty('--tilt-glare', String(fraction((scale - 1) / (zoom - 1))));
@@ -110,7 +111,8 @@ function mountCard(host) {
   };
 }
 
-export function mountTiltedCards(root = document) {
-  const unmount = [...root.querySelectorAll('[data-tilted-card]')].map(mountCard);
+export function mountTiltedCards(root = document, onStudioTilt) {
+  const unmount = [...root.querySelectorAll('[data-tilted-card]')].map(host =>
+    mountCard(host, host.dataset.tiltedCard === 'studio' ? onStudioTilt : undefined));
   return () => unmount.forEach(remove => remove());
 }

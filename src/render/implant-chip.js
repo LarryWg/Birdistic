@@ -1,10 +1,10 @@
 // Geometry is in chip widths. Positive z faces the camera. Keep the model small
 // enough to render with the same Canvas 2D pipeline as the offline bird.
-const graphite = [60, 79, 87];
-const titanium = [162, 185, 190];
+const graphite = [70, 53, 57];
+const titanium = [185, 170, 150];
 const gold = [205, 158, 79];
-const glass = [36, 107, 117];
-const mint = [156, 242, 218];
+const glass = [112, 53, 58];
+const amber = [255, 215, 146];
 
 function plate(x, y, width, height, cut, z) {
   const left = x - width / 2, right = x + width / 2;
@@ -53,7 +53,7 @@ for (let i = -2; i <= 2; i++) {
   }
 }
 const signal = [[-.18,.015],[-.10,.015],[-.055,-.105],[.005,.115],[.065,-.02],[.17,-.02]];
-etchings.push({points: signal.map(([x,y]) => [x,y,.241]), color: mint, lift: .38, width: .019});
+etchings.push({points: signal.map(([x,y]) => [x,y,.241]), color: amber, lift: .38, width: .019});
 
 export function drawImplantChip(ctx, {x, y, size, yaw, pitch, roll, spread}) {
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -116,11 +116,11 @@ export function drawImplantChip(ctx, {x, y, size, yaw, pitch, roll, spread}) {
         const a = surface.points[0], b = surface.points[4];
         const reflection = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
         const band = .49 + .27 * Math.sin(yaw);
-        reflection.addColorStop(0, '#cbffff05');
-        reflection.addColorStop(band - .19, '#e2fff500');
-        reflection.addColorStop(band, '#e7fff344');
-        reflection.addColorStop(band + .1, '#e7fff307');
-        reflection.addColorStop(1, '#072b321c');
+        reflection.addColorStop(0, '#ffe8b805');
+        reflection.addColorStop(band - .19, '#fff0cd00');
+        reflection.addColorStop(band, '#fff4d944');
+        reflection.addColorStop(band + .1, '#fff4d907');
+        reflection.addColorStop(1, '#34151c1c');
         ctx.fillStyle = reflection;
         ctx.fill();
       }

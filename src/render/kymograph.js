@@ -116,7 +116,7 @@ export class BioacousticKymograph {
           const mag = maxBin / 255.0;
           if (mag > 0.08) {
             const ink = Math.pow((mag - 0.08) / 0.92, 1.18);
-            octx.fillStyle = `rgba(44, 73, 85, ${clamp(ink * 0.84, 0, 0.88).toFixed(3)})`;
+            octx.fillStyle = `rgba(88, 62, 48, ${clamp(ink * 0.84, 0, 0.88).toFixed(3)})`;
             octx.fillRect(this.bufW - scrollPx, py, scrollPx, rowThick);
           }
         }
@@ -147,11 +147,11 @@ export class BioacousticKymograph {
 
     ctx.save();
     const inset = 2 * u;
-    ctx.fillStyle = '#456171';
+    ctx.fillStyle = '#705344';
     ctx.font = `600 ${Math.max(10, 10 * u)}px ${AXIS_FONT}`;
     ctx.fillText('Voice spectrum', stripX, stripY - 7 * u);
-    ctx.fillStyle = 'rgba(244, 251, 255, .44)';
-    ctx.strokeStyle = 'rgba(248, 253, 255, .8)';
+    ctx.fillStyle = 'rgba(255, 246, 228, .44)';
+    ctx.strokeStyle = 'rgba(255, 249, 235, .8)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(stripX, stripY, stripW, stripH, 9 * u);
@@ -161,7 +161,7 @@ export class BioacousticKymograph {
     // Horizontal kilohertz hairlines (2, 4, 6 kHz across 0.15 - 8.0 kHz)
     for (const kHz of [2, 4, 6]) {
       const gy = stripY + this._freqToY(kHz * 1000, stripH);
-      ctx.strokeStyle = 'rgba(69, 104, 121, 0.18)';
+      ctx.strokeStyle = 'rgba(137, 100, 69, 0.18)';
       ctx.lineWidth = 0.7 * u;
       ctx.beginPath();
       ctx.moveTo(stripX + 4 * u, gy);
@@ -170,7 +170,7 @@ export class BioacousticKymograph {
 
       if (!isPortrait) {
         // Tiny copperplate tick mark + exterior label on wide screens
-        ctx.strokeStyle = 'rgba(67, 100, 118, 0.45)';
+        ctx.strokeStyle = 'rgba(130, 93, 63, 0.45)';
         ctx.beginPath();
         ctx.moveTo(stripX - 3.5, gy);
         ctx.lineTo(stripX, gy);
@@ -178,13 +178,13 @@ export class BioacousticKymograph {
 
         ctx.font = `500 10px ${AXIS_FONT}`;
         ctx.textAlign = 'right';
-        ctx.fillStyle = 'rgba(54, 82, 99, 0.9)';
+        ctx.fillStyle = 'rgba(97, 66, 50, 0.9)';
         ctx.fillText(`${kHz} kHz`, stripX - 6, gy + 3.5);
       }
     }
 
     // Subtle 1.0-second copperplate time-calibration hairlines along bottom rule (zero text clutter)
-    ctx.strokeStyle = 'rgba(67, 100, 118, 0.38)';
+    ctx.strokeStyle = 'rgba(130, 93, 63, 0.38)';
     ctx.lineWidth = 0.65 * u;
     for (let tx = stripX + stripW - this._tickOffsetPx; tx > stripX + 4 * u; tx -= pxPerSec) {
       ctx.beginPath();
@@ -207,11 +207,11 @@ export class BioacousticKymograph {
       ctx.save();
       ctx.font = `500 ${Math.max(9, 9.2 * u)}px ${AXIS_FONT}`;
       ctx.textAlign = 'left';
-      ctx.shadowColor = 'rgba(241, 250, 255, 0.95)';
+      ctx.shadowColor = 'rgba(255, 244, 224, 0.95)';
       ctx.shadowBlur = 3.5 * u;
       for (const kHz of [2, 4, 6]) {
         const gy = stripY + this._freqToY(kHz * 1000, stripH);
-        ctx.fillStyle = 'rgba(54, 82, 99, 0.9)';
+        ctx.fillStyle = 'rgba(97, 66, 50, 0.9)';
         ctx.fillText(`${kHz}k`, stripX + 5.5 * u, gy + 3.0 * u);
       }
       ctx.restore();

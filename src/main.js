@@ -56,7 +56,7 @@ class BirdsongStudio {
       this.flight.cancel();
       this.implant.start(this.model.currentSpecies);
     });
-    mountTiltedCards();
+    mountTiltedCards(document, (x, y) => this.bird.depth.setView(x, y));
 
     const observe = new ResizeObserver(() => this.resize());
     observe.observe(this.cover);

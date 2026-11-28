@@ -8,14 +8,14 @@
   height: 61%;
   border: 0;
   border-radius: 36%;
-  color: #e0f8e9;
+  color: var(--ink);
   background: transparent;
   cursor: pointer;
 }
-#activate-bird:focus-visible { outline: 2px solid #9bd3ed; outline-offset: 3px; }
+#activate-bird:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 3px; }
 .implant-hint, .neural-hud {
   display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
-  border: 1px solid #f7fcffac; border-radius: 20px; background: var(--glass);
+  border: 1px solid #fff5e0dc; border-radius: 20px; background: var(--glass);
   color: var(--ink); font: 500 11px/1.25 var(--sans);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
@@ -24,19 +24,19 @@
   transform: translate(-50%,4px); pointer-events: none; opacity: 0;
   transition: opacity .18s, transform .18s;
 }
-.implant-hint > span { color: #457482; }
+.implant-hint > span { color: var(--copper); }
 @media (hover: hover) {
   #activate-bird:hover .implant-hint { opacity: 1; transform: translate(-50%,0); }
 }
 #activate-bird:focus-visible .implant-hint { opacity: 1; transform: translate(-50%,0); }
 #studio-cover[data-implanting="true"] .implant-hint, .neural-hud[hidden] { display: none; }
 .neural-hud { margin-top: 7px; padding: 2px 3px 2px 10px; }
-.neural-progress-track { width: 24px; height: 2px; background: #748f9b50; border-radius: 2px; overflow: hidden; }
-#neural-progress-bar { display: block; height: 100%; background: #3e7985; transform-origin: left; }
+.neural-progress-track { width: 24px; height: 2px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+#neural-progress-bar { display: block; height: 100%; background: var(--copper); transform-origin: left; }
 #skip-implant {
   pointer-events: auto; min-height: 25px; padding: 3px 8px; border: 0; border-radius: inherit;
-  background: #f7fcff86; color: var(--ink); font: inherit;
+  background: #fff6e6bf; color: var(--ink); font: inherit;
 }
-#skip-implant:hover { background: #fff; }
+#skip-implant:hover { background: var(--ivory); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (prefers-reduced-motion: reduce) { .implant-hint { transition: none; } }

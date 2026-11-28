@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f7f5ec" />
+  <meta name="theme-color" content="#f5ddc2" />
   <title>Birdistic - Your music, with wings</title>
   <meta name="description" content="Turn your favorite melody into birdsong. Import audio or MIDI, choose a bird, and hear it sing." />
   <meta property="og:title" content="Birdistic - Birdsong studio" />
@@ -16,6 +16,18 @@
 </head>
 <body class="is-home">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-defs" aria-hidden="true">
+    <symbol id="sky-flower" viewBox="-30 -30 60 60">
+      <g fill="#fff0c9"><ellipse cy="-14" rx="8" ry="13"/><ellipse cy="14" rx="8" ry="13"/><ellipse cx="-14" rx="13" ry="8"/><ellipse cx="14" rx="13" ry="8"/><ellipse cy="-14" rx="8" ry="13" transform="rotate(45)"/><ellipse cy="14" rx="8" ry="13" transform="rotate(45)"/><ellipse cx="-14" rx="13" ry="8" transform="rotate(45)"/><ellipse cx="14" rx="13" ry="8" transform="rotate(45)"/></g>
+      <circle r="8" fill="#cc873b"/><circle cx="-2" cy="-2" r="2" fill="#efbd70"/>
+    </symbol>
+    <symbol id="sky-sprig" viewBox="0 0 300 290">
+      <g fill="none" stroke="#996b46" stroke-width="3" stroke-linecap="round"><path d="M30 290Q69 204 49 82M60 290q33-106 110-138M97 290q65-51 148-45M34 279q-9-62-31-87"/></g>
+      <g fill="#b86d41"><path d="M52 165q-47-4-48-45 43 3 48 45M52 190q-2-50 39-57 3 40-39 57M43 114q-35-5-30-37 30 0 30 37M95 221q-33-17-23-49 32 14 23 49M123 192q-3-37 32-49 10 34-32 49M160 264q-29-23-14-50 28 13 14 50M185 255q9-38 43-28-7 32-43 28"/></g>
+      <g fill="#d89c52"><path d="M43 230q-38-13-43-51 38 8 43 51M75 268q12-43 48-29-11 33-48 29M207 250q-2-36 31-42 8 28-31 42"/></g>
+      <use href="#sky-flower" x="24" y="47" width="49" height="49"/>
+      <use href="#sky-flower" x="147" y="126" width="42" height="42"/>
+      <use href="#sky-flower" x="225" y="224" width="34" height="34"/>
+    </symbol>
     <symbol id="i-birdistic" viewBox="0 0 36 36">
       <path fill="currentColor" d="m1.4 14.8 10.9 2.6-5.8-11 16.2 10.2 3.6-3.6c1.8-1.8 4.6-1.4 5.8.9l3.1 1.2-4 1.4-6.6 7.6c-2 2.3-4.3 3.1-7.9 3l-7.7-.2 6.4-4.3z"/>
       <path fill="#171a18" d="m10.7 11.9 11.2 7.4-3.7.6z"/>
@@ -41,25 +53,13 @@
           <path d="M62 44q30-12 53-7 1-25 26-25 29 1 33 27-9 1-16 13-12 42-55 46-30 1-41-54" fill="var(--bird-body)"/>
           <path d="M97 80q32 4 57-25-12 38-50 41-16-1-25-14" fill="var(--bird-belly)"/>
           <path class="sky-wing" d="M115 57Q58 53 39-4q-6-20 0-39 58 24 76 100" fill="var(--bird-wing)"/>
-          <path d="m171 34 20 9-22 6" fill="#c88a50"/>
-          <circle cx="154" cy="31" r="4" fill="#30483f"/><circle cx="155" cy="30" r="1.3" fill="#fffbed"/>
+          <path d="m171 34 20 9-22 6" fill="#af6938"/>
+          <circle cx="154" cy="31" r="4" fill="#3c312b"/><circle cx="155" cy="30" r="1.3" fill="#fffbed"/>
           <ellipse cx="157" cy="47" rx="7" ry="4" fill="var(--bird-cheek)"/>
-          <path d="m106 98-3 9m17-12 1 9" fill="none" stroke="#61705a" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="m106 98-3 9m17-12 1 9" fill="none" stroke="#705543" stroke-width="2.5" stroke-linecap="round"/>
         </symbol>
         <symbol id="sky-cloud" viewBox="0 0 200 80"><path d="M24 68C0 68 0 36 25 34c-2-34 52-43 64-14 22-20 58-7 57 17 43-12 63 31 28 31z" fill="currentColor"/></symbol>
         <symbol id="sky-star" viewBox="0 0 24 24"><path d="m12 0 3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="currentColor"/></symbol>
-        <symbol id="sky-flower" viewBox="-30 -30 60 60">
-          <g fill="#fffaf0"><ellipse cy="-14" rx="8" ry="13"/><ellipse cy="14" rx="8" ry="13"/><ellipse cx="-14" rx="13" ry="8"/><ellipse cx="14" rx="13" ry="8"/><ellipse cy="-14" rx="8" ry="13" transform="rotate(45)"/><ellipse cy="14" rx="8" ry="13" transform="rotate(45)"/><ellipse cx="-14" rx="13" ry="8" transform="rotate(45)"/><ellipse cx="14" rx="13" ry="8" transform="rotate(45)"/></g>
-          <circle r="8" fill="#e3b75f"/><circle cx="-2" cy="-2" r="2" fill="#f4d68f"/>
-        </symbol>
-        <symbol id="sky-sprig" viewBox="0 0 300 290">
-          <g fill="none" stroke="#99ae87" stroke-width="3" stroke-linecap="round"><path d="M30 290Q69 204 49 82M60 290q33-106 110-138M97 290q65-51 148-45M34 279q-9-62-31-87"/></g>
-          <g fill="#b0c09c"><path d="M52 165q-47-4-48-45 43 3 48 45M52 190q-2-50 39-57 3 40-39 57M43 114q-35-5-30-37 30 0 30 37M95 221q-33-17-23-49 32 14 23 49M123 192q-3-37 32-49 10 34-32 49M160 264q-29-23-14-50 28 13 14 50M185 255q9-38 43-28-7 32-43 28"/></g>
-          <g fill="#d0d9b9"><path d="M43 230q-38-13-43-51 38 8 43 51M75 268q12-43 48-29-11 33-48 29M207 250q-2-36 31-42 8 28-31 42"/></g>
-          <use href="#sky-flower" x="24" y="47" width="49" height="49"/>
-          <use href="#sky-flower" x="147" y="126" width="42" height="42"/>
-          <use href="#sky-flower" x="225" y="224" width="34" height="34"/>
-        </symbol>
       </defs>
     </svg>
     <div class="landing-sky" aria-hidden="true">
@@ -75,12 +75,12 @@
       <svg class="sky-spark spark-four"><use href="#sky-star"/></svg>
       <div class="sky-flight flight-one"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
       <div class="sky-flight flight-two bird-gold flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
-      <div class="sky-flight flight-three bird-rose"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
-      <div class="sky-flight flight-four bird-lilac flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-three bird-maple"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-four bird-olive flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
       <div class="sky-flight flight-five bird-gold"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
       <div class="sky-flight flight-six flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
-      <div class="sky-flight flight-seven bird-rose flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
-      <div class="sky-flight flight-eight bird-lilac"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-seven bird-maple flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-eight bird-olive"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
     </div>
     <h1 class="landing-title" aria-label="Birdistic"><span class="landing-title-ink" aria-hidden="true"><span id="landing-title-text">Birdistic</span><span id="landing-title-next">Futuristic</span></span></h1>
     <a id="landing-enter" class="landing-enter" href="#studio" aria-describedby="landing-motion-help">Enter</a>
@@ -88,7 +88,11 @@
   </main>
 
   <main id="studio" class="studio" aria-label="Birdistic songbird studio" hidden>
-    <div class="floor-grid" aria-hidden="true"></div>
+    <div class="studio-sky" aria-hidden="true">
+      <div class="sky-sun"></div>
+      <svg class="sky-sprig sprig-left"><use href="#sky-sprig"/></svg>
+      <svg class="sky-sprig sprig-right"><use href="#sky-sprig"/></svg>
+    </div>
     <header class="studio-tools" id="studio-header">
       <div class="identity-glass glass">
         <a class="wordmark" href="#home" aria-label="Birdistic home"><svg aria-hidden="true"><use href="#i-birdistic"/></svg>birdistic</a>
@@ -147,10 +151,10 @@
   <dialog id="song-panel" aria-labelledby="desk-heading">
         <div class="desk-head"><h2 id="desk-heading">Sound desk</h2><button class="dialog-close" id="close-song-panel" type="button" aria-label="Close sound desk"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <label class="drop-well">
-          <input id="song-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aif,.aiff,.mid,.midi" />
+          <input id="song-file" type="file" accept="audio/*,video/mp4,.mp4,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aif,.aiff,.mid,.midi" />
           <span class="upload-mark"><svg class="icon upload-icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
           <strong>Import a song</strong>
-          <span class="drop-prompt">Drop an MP3, WAV, or MIDI · <u>Browse</u></span>
+          <span class="drop-prompt">MP3, MP4, WAV, or MIDI · <u>Browse</u></span>
         </label>
         <div id="song-transport" role="group" aria-label="Song playback">
           <div class="track-info">
@@ -192,7 +196,6 @@
     <p class="source-credit">Built with the <a href="https://ai.studio/apps/d65b7cc3-b6d6-4724-b241-6f3fa22a2d9e" target="_blank" rel="noopener noreferrer">original interactive syrinx model</a>.</p>
   </dialog>
   <dialog id="anatomy-dialog" aria-labelledby="anatomy-heading">
-    <div class="floor-grid" aria-hidden="true"></div>
     <header class="anatomy-toolbar">
       <div class="identity-glass glass">
         <button class="wordmark" type="button" data-close-dialog aria-label="Return to Birdistic studio"><svg aria-hidden="true"><use href="#i-birdistic"/></svg>birdistic</button>

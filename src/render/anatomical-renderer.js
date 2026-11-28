@@ -11,6 +11,7 @@
  */
 
 import { drawPerchTree } from './perch-tree.js';
+import { applyPlumageRelief, drawLayeredWing, spotProjection } from './plumage-relief.js';
 import { clamp, lerp } from '../physics/anatomy-model.js';
 
 
@@ -107,6 +108,142 @@ function tonePigment(hex, amt, alpha = 1.0) {
     nb = Math.round(lerp(b, sb, k * 0.85));
   }
   return alpha >= 0.999 ? `rgb(${nr}, ${ng}, ${nb})` : `rgba(${nr}, ${ng}, ${nb}, ${alpha})`;
+}
+
+function perchedLegs(species, landmarks) {
+  const mass = species.organ?.bodyMassG ?? 35;
+  const drop = mass <= 14 ? 0.036 : mass <= 22 ? 0.018 : species.plumage.hasLyreTail ? -0.008 : 0;
+  const tuck = species.plumage.morph?.bellyTuck ?? 1;
+  const belly = Math.max(landmarks.caudalBottomY + 0.062, 0.400 * tuck);
+  return [
+    { thighNx: 0.062, thighNy: belly - 0.032 + drop * 0.45, hockNx: 0.028 + drop * 0.35, hockNy: 0.506 + drop, footNx: 0.136, footNy: 0.676, shade: 0.16 },
+    { thighNx: -0.092, thighNy: 0.414 * tuck - 0.030 + drop * 0.45, hockNx: -0.138 + drop * 0.35, hockNy: 0.520 + drop, footNx: -0.022, footNy: 0.678, shade: 0 },
+  ];
+}
+
+// These feathers sit behind the actual belly silhouette. The root disappears
+// under the ventral plumage and the distal barbs break around the hock.
+function drawThighFeathers(ctx, model, landmarks) {
+  const {plumage} = model.currentSpecies;
+  const pigment = plumage.bellyShade || plumage.breast;
+  for (const leg of perchedLegs(model.currentSpecies, landmarks)) {
+    const upper = model.toScreen(leg.thighNx, leg.thighNy);
+    const hock = model.toScreen(leg.hockNx, leg.hockNy);
+    const dx = hock.x - upper.x, dy = hock.y - upper.y;
+    const depth = leg.shade * 0.68;
+    ctx.save();
+    ctx.translate(upper.x, upper.y);
+    ctx.rotate(Math.atan2(-dx, dy));
+    ctx.scale(model.layout.scale * 0.031, Math.hypot(dx, dy));
+    const down = ctx.createLinearGradient(-1, 0, 1, 0.35);
+    down.addColorStop(0, blendHex(pigment, '#332b2e', 0.48 + depth));
+    down.addColorStop(0.34, blendHex(pigment, '#42363c', 0.34 + depth));
+    down.addColorStop(0.70, blendHex(pigment, '#29242c', 0.48 + depth));
+    down.addColorStop(1, blendHex(pigment, '#211f28', 0.68 + depth));
+    ctx.fillStyle = down;
+    ctx.beginPath();
+    ctx.moveTo(-0.80, -0.34);
+    ctx.bezierCurveTo(-1.13, -0.02, -1.05, 0.34, -0.80, 0.53);
+    ctx.quadraticCurveTo(-0.65, 0.72, -0.60, 0.83);
+    ctx.quadraticCurveTo(-0.53, 0.79, -0.52, 0.74);
+    ctx.quadraticCurveTo(-0.42, 0.93, -0.25, 1.00);
+    ctx.lineTo(-0.22, 0.91);
+    ctx.quadraticCurveTo(-0.09, 1.00, 0.10, 1.025);
+    ctx.quadraticCurveTo(0.28, 0.88, 0.32, 0.83);
+    ctx.lineTo(0.31, 0.91);
+    ctx.bezierCurveTo(0.78, 0.69, 1.15, 0.18, 0.91, -0.25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.clip();
+    for (let i = 0; i < 8; i++) {
+      const x = (i - 3.5) * 0.26;
+      const endY = 0.94 - Math.abs(x) * 0.18 + (i % 3) * 0.022;
+      ctx.fillStyle = i % 2 ? 'rgba(241,230,213,0.11)' : 'rgba(35,27,34,0.15)';
+      ctx.beginPath();
+      ctx.moveTo(x, 0.15 + (i % 3) * 0.04);
+      ctx.quadraticCurveTo(x * 0.92 + 0.045, 0.57, x * 0.31 - 0.04, endY);
+      ctx.quadraticCurveTo(x * 0.76 - 0.10, 0.63, x, 0.15 + (i % 3) * 0.04);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawTarsus(ctx, hock, foot, width, pigment, shade) {
+  const length = Math.hypot(foot.x - hock.x, foot.y - hock.y);
+  const r = width * 0.62;
+  ctx.save();
+  ctx.translate(hock.x, hock.y);
+  ctx.rotate(Math.atan2(foot.y - hock.y, foot.x - hock.x));
+  const skin = ctx.createLinearGradient(0, -r, 0, r);
+  skin.addColorStop(0, tonePigment(pigment, -0.28 - shade));
+  skin.addColorStop(0.24, tonePigment(pigment, 0.54 - shade));
+  skin.addColorStop(0.53, tonePigment(pigment, 0.02 - shade));
+  skin.addColorStop(1, blendHex(pigment, '#342c32', 0.65 + shade));
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.7, -r);
+  ctx.quadraticCurveTo(length * 0.58, -r * 0.63, length - r, -r * 1.18);
+  ctx.quadraticCurveTo(length + r * 1.5, -r * 0.85, length + r * 1.1, r * 0.48);
+  ctx.quadraticCurveTo(length, r * 1.15, length - r * 2.5, r * 0.82);
+  ctx.quadraticCurveTo(length * 0.44, r * 0.72, -r * 0.75, r * 1.14);
+  ctx.quadraticCurveTo(-r * 1.8, 0, -r * 0.7, -r);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(67,46,40,0.42)';
+  ctx.lineWidth = Math.max(0.28, width * 0.16);
+  ctx.beginPath();
+  for (let sc = 1; sc <= 8; sc++) {
+    const x = length * (sc / 9);
+    ctx.moveTo(x, -r * 0.77);
+    ctx.quadraticCurveTo(x + r * 0.74, -r * 0.08, x + r * 0.23, r * 0.74);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGrippingToes(ctx, foot, reach, depth, width, pigment, shade) {
+  ctx.save();
+  ctx.translate(foot.x, foot.y);
+  ctx.lineCap = 'round';
+  const skin = ctx.createLinearGradient(0, -width, 0, depth);
+  skin.addColorStop(0, tonePigment(pigment, 0.50 - shade));
+  skin.addColorStop(0.30, tonePigment(pigment, 0.08 - shade));
+  skin.addColorStop(0.72, blendHex(pigment, '#3f3032', 0.33 + shade));
+  skin.addColorStop(1, blendHex(pigment, '#362c30', 0.70));
+  const claw = ctx.createLinearGradient(0, depth * 0.40, 0, depth);
+  claw.addColorStop(0, blendHex(pigment, '#392d2a', 0.45));
+  claw.addColorStop(1, '#2c2524');
+
+  // The rear toe hooks around the far shoulder. Each visible front toe rolls
+  // over a different section of the cylinder and curls back under the wood.
+  for (const [spread, wrap, thickness] of [[-0.52, 0.38, 0.88], [0.95, 0.61, 0.82], [0.62, 0.88, 1], [0.25, 0.73, 0.90]]) {
+    const x = reach * spread, y = depth * wrap, w = width * thickness;
+    const side = Math.sign(x);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.10, 0);
+    ctx.bezierCurveTo(x * 0.58, -w * 0.25, x * 1.06, y * 0.24, x, y * 0.72);
+    ctx.strokeStyle = blendHex(pigment, '#322829', 0.72 + shade);
+    ctx.lineWidth = w * 1.30;
+    ctx.stroke();
+    ctx.strokeStyle = skin;
+    ctx.lineWidth = w;
+    ctx.stroke();
+    ctx.strokeStyle = tonePigment(pigment, 0.68, 0.58 - shade);
+    ctx.lineWidth = w * 0.24;
+    ctx.beginPath();
+    ctx.moveTo(x * 0.28, w * 0.04);
+    ctx.quadraticCurveTo(x * 0.82, y * 0.09, x * 0.94, y * 0.38);
+    ctx.stroke();
+
+    ctx.fillStyle = claw;
+    ctx.beginPath();
+    ctx.moveTo(x + side * w * 0.58, y * 0.65);
+    ctx.quadraticCurveTo(x + side * w * 0.44, y * 0.99, x - side * w * 1.32, y + w * 0.18);
+    ctx.quadraticCurveTo(x - side * w * 0.25, y * 0.89, x - side * w * 0.50, y * 0.66);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 export class SyrinxAnatomicalRenderer {
@@ -437,8 +574,14 @@ export class SyrinxAnatomicalRenderer {
       this.bodyDpr = dpr;
       const paint = body.getContext('2d');
       paint.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!species.isSynthBird) drawPerchTree(paint, this);
-      this._drawBirdExteriorBack(paint, L, null, { fullPlumage: true, showPerch: Boolean(species.isSynthBird) });
+      if (species.isSynthBird) {
+        this._drawBirdExteriorBack(paint, L, null, { fullPlumage: true });
+      } else {
+        drawPerchTree(paint, this);
+        this._drawBirdExteriorBack(paint, L, null, { fullPlumage: true, showPerch: false, showFoldedWing: false });
+        drawLayeredWing(paint, this.model);
+        applyPlumageRelief(paint, this.model);
+      }
       if (this.model.layout.isPortrait) {
         // Fade the far ends of the bough into the stage on narrow screens.
         const edge = paint.createLinearGradient(0, 0, width, 0);
@@ -472,7 +615,7 @@ export class SyrinxAnatomicalRenderer {
       ctx.drawImage(layer, 0, 0, width, height);
       ctx.restore();
     }
-    this._drawBirdFaceAndFeet(ctx, L, audioTelemetry);
+    this._drawBirdFaceAndFeet(ctx, L, audioTelemetry, { roundPerch: !species.isSynthBird });
     this._drawTactileOverlays(ctx);
   }
 
@@ -1015,7 +1158,7 @@ export class SyrinxAnatomicalRenderer {
    *  3. Multi-layered wet-on-wet watercolor & limestone-grained plumage with imbricated feather tracts
    *  4. Five-tiered ornithological folded wing (scapulars, lesser/median/greater coverts, secondaries, stepped primaries)
    */
-  _drawBirdExteriorBack(ctx, L, telem, { fullPlumage = false, showPerch = true, showFoldedWing = true } = {}) {
+  _drawBirdExteriorBack(ctx, L, telem, { fullPlumage = false, showPerch = true, showFoldedWing = true, showLegPlumage = true } = {}) {
     const scale = this.model.layout.scale;
     const plum = this.model.currentSpecies.plumage;
     const m = plum.morph || { chestTrim: 1, dorsalTrim: 1, bellyTuck: 1, tailLenMul: 1, headSlim: 1, wingReach: 1 };
@@ -1959,6 +2102,8 @@ export class SyrinxAnatomicalRenderer {
       }
     }
 
+    if (showLegPlumage && !plum.isCyborg) drawThighFeathers(ctx, this.model, L);
+
     // 4. Sleek, Athletic ~40-deg Perched Songbird Silhouette (Audubon / Gould / Keulemans Proportions — ZERO Pudgy Belly!)
     const isConicalBill = plum.billStyle === 'conical';
     const isCardinalBill = Boolean(plum.hasMask);
@@ -2460,12 +2605,16 @@ export class SyrinxAnatomicalRenderer {
         }
         for (const [sx, sy, sz] of spots) {
           const spPt = this.model.toScreen(sx, sy);
-          // Hylocichla mustelina field mark: bold round-oval sepia-black spots (not elongated streaks/teardrops!)
+          // Preserve round central field marks while turning flank spots around
+          // the surface of the chest and under the ventral feather tract.
+          const projection = spotProjection(sx, sy);
           const rx = scale * 0.0126 * sz;
           const ry = scale * 0.0144 * sz;
           ctx.save();
           ctx.translate(spPt.x, spPt.y);
-          ctx.rotate(-0.14 + sx * 0.18);
+          ctx.rotate(projection.angle);
+          ctx.scale(projection.width, 1);
+          ctx.rotate(-projection.angle - 0.14 + sx * 0.18);
           const sg = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, ry * 1.12);
           sg.addColorStop(0, 'rgba(24, 13, 7, 0.95)');
           sg.addColorStop(0.74, 'rgba(46, 25, 13, 0.86)');
@@ -4701,18 +4850,9 @@ export class SyrinxAnatomicalRenderer {
    *  - Feathered culmen/lore base & chin malar tufts overlapping the keratin bill base
    *  - Articulated scuted tarsometatarsus & anisodactyl toes wrapping the 3D bark cylinder
    */
-  _drawBirdFaceAndFeet(ctx, L, telem, { showFeet = true } = {}) {
+  _drawBirdFaceAndFeet(ctx, L, telem, { showFeet = true, roundPerch = false } = {}) {
     const scale = this.model.layout.scale;
     const plum = this.model.currentSpecies.plumage;
-    const m = {
-      chestTrim: 1.0,
-      dorsalTrim: 1.0,
-      bellyTuck: 1.0,
-      tailLenMul: 1.0,
-      headSlim: 1.0,
-      wingReach: 1.0,
-      ...(plum.morph || {}),
-    };
     const d = this.model.dofs;
     const totalRms = (telem?.rmsL || 0) + (telem?.rmsR || 0);
     const singBob = clamp(totalRms * 0.008, 0, 0.012);
@@ -4739,17 +4879,12 @@ export class SyrinxAnatomicalRenderer {
       const mChin = this.model.toScreen(headCx + 0.112, headCy + 0.032);
       const mBillMid = this.model.toScreen(headCx + 0.092, headCy - 0.034);
 
-      const mg = ctx.createRadialGradient(
-        mEyeFront.x + 10,
-        mEyeUnder.y + 8,
-        2,
-        mEyeFront.x + 8,
-        mEyeUnder.y + 10,
-        scale * 0.125
-      );
-      mg.addColorStop(0, 'rgba(18, 13, 12, 0.96)');
-      mg.addColorStop(0.80, 'rgba(26, 18, 17, 0.92)');
-      mg.addColorStop(1, 'rgba(38, 24, 22, 0.72)');
+      const mg = ctx.createRadialGradient(mEyeFront.x, mEyeFront.y, 0,
+        mEyeFront.x, mEyeFront.y, scale * 0.137);
+      mg.addColorStop(0, 'rgba(58,43,39,0.97)');
+      mg.addColorStop(0.44, 'rgba(36,28,27,0.96)');
+      mg.addColorStop(0.83, 'rgba(18,17,22,0.96)');
+      mg.addColorStop(1, 'rgba(31,27,32,0.90)');
       ctx.fillStyle = mg;
       ctx.beginPath();
       ctx.moveTo(mFore.x, mFore.y);
@@ -4900,13 +5035,20 @@ export class SyrinxAnatomicalRenderer {
       ctx.arc(eyePt.x, eyePt.y, eyeR * 0.98, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      // Superciliary brow feather arch (subtle painterly shadow)
-      ctx.strokeStyle = plum.hasMask ? 'rgba(92, 20, 14, 0.34)' : 'rgba(42, 28, 18, 0.28)';
-      ctx.lineWidth = 0.72;
+      // A shallow brow casts into the upper socket. The upper-left feather
+      // ridge takes the same light as the crown while the lores turn away.
+      const brow = ctx.createLinearGradient(eyePt.x, eyePt.y - eyeR * 1.95, eyePt.x, eyePt.y - eyeR * 0.48);
+      const browCol = plum.hasMask ? '#35272a' : plum.crown;
+      brow.addColorStop(0, tonePigment(browCol, 0.45, 0));
+      brow.addColorStop(0.43, tonePigment(browCol, 0.40, 0.55));
+      brow.addColorStop(0.73, tonePigment(browCol, -0.42, 0.34));
+      brow.addColorStop(1, 'rgba(39,31,34,0.32)');
+      ctx.fillStyle = brow;
       ctx.beginPath();
-      ctx.moveTo(eyePt.x + eyeR * 1.32, eyePt.y - eyeR * 0.68);
-      ctx.quadraticCurveTo(eyePt.x - eyeR * 0.10, eyePt.y - eyeR * 1.42, eyePt.x - eyeR * 1.48, eyePt.y - eyeR * 0.52);
-      ctx.stroke();
+      ctx.moveTo(eyePt.x - eyeR * 1.65, eyePt.y - eyeR * 0.58);
+      ctx.bezierCurveTo(eyePt.x - eyeR * 1.10, eyePt.y - eyeR * 1.84, eyePt.x + eyeR * 0.39, eyePt.y - eyeR * 2.03, eyePt.x + eyeR * 1.60, eyePt.y - eyeR * 0.50);
+      ctx.quadraticCurveTo(eyePt.x + eyeR * 0.09, eyePt.y - eyeR * 1.58, eyePt.x - eyeR * 1.65, eyePt.y - eyeR * 0.58);
+      ctx.fill();
 
       if (isLyre) {
         // Bare powder-slate-blue periorbital skin patch of Menura novaehollandiae (smooth bare skin, no feather dots!)
@@ -4928,7 +5070,11 @@ export class SyrinxAnatomicalRenderer {
         // Delicate concentric periorbital eyelid featherlets (prominent cream on Thrush, subtle rim on Canary/Cardinal/Finch!)
         const ringCol = plum.eyeRing || '#F5ECDA';
         const ringAlpha = plum.eyeRingAlpha ?? 0.65;
-        ctx.fillStyle = hexToRgba(ringCol, ringAlpha);
+        const ring = ctx.createLinearGradient(eyePt.x - eyeR, eyePt.y - eyeR, eyePt.x + eyeR, eyePt.y + eyeR);
+        ring.addColorStop(0, tonePigment(ringCol, 0.18, ringAlpha));
+        ring.addColorStop(0.56, hexToRgba(ringCol, ringAlpha * 0.85));
+        ring.addColorStop(1, blendHex(ringCol, '#53444a', 0.45, ringAlpha * 0.65));
+        ctx.fillStyle = ring;
         for (let p = 0; p < 18; p++) {
           const ang = (p / 18) * Math.PI * 2;
           const rx = eyePt.x + Math.cos(ang) * eyeR * 1.07;
@@ -5190,10 +5336,10 @@ export class SyrinxAnatomicalRenderer {
       }
 
       // Upper mandible (maxilla) with translucent watercolor horn-keratin shading & operculate nostril
-      const uGrad = ctx.createLinearGradient(uBase.x, uBase.y, uBase.x, rictus.y + 4);
-      uGrad.addColorStop(0, tonePigment(plum.beakUpper, 0.24));
-      uGrad.addColorStop(0.50, plum.beakUpper);
-      uGrad.addColorStop(1, tonePigment(plum.beakUpper, -0.24));
+      const uGrad = ctx.createLinearGradient(uBase.x, uBase.y, uBase.x + scale * 0.012, rictus.y + 1);
+      uGrad.addColorStop(0, tonePigment(plum.beakUpper, 0.32));
+      uGrad.addColorStop(0.48, plum.beakUpper);
+      uGrad.addColorStop(1, blendHex(plum.beakUpper, '#382c35', 0.50));
       ctx.fillStyle = uGrad;
       ctx.strokeStyle = 'rgba(44, 26, 16, 0.74)';
       ctx.lineWidth = 0.78;
@@ -5206,13 +5352,22 @@ export class SyrinxAnatomicalRenderer {
       ctx.fill();
       ctx.stroke();
 
-      // Sunlit paper-reserve culmen horn ridge highlight
-      ctx.strokeStyle = 'rgba(255, 251, 242, 0.58)';
-      ctx.lineWidth = 0.76;
+      // The convex culmen catches a broad band of light near the nostril.
+      // Its ridge tapers into the horny point as the two sides converge.
+      ctx.save();
+      ctx.clip();
+      const culmen = ctx.createLinearGradient(uBase.x, uBase.y, uTip.x, uTip.y);
+      culmen.addColorStop(0, tonePigment(plum.beakUpper, 0.26));
+      culmen.addColorStop(0.27, tonePigment(plum.beakUpper, isConical ? 0.46 : 0.35));
+      culmen.addColorStop(0.72, tonePigment(plum.beakUpper, 0.13));
+      culmen.addColorStop(1, blendHex(plum.beakUpper, '#323136', 0.54));
+      ctx.fillStyle = culmen;
       ctx.beginPath();
-      ctx.moveTo(uBase.x + 3, uBase.y + 1.3);
-      ctx.quadraticCurveTo(uArch.x, uArch.y + 1.3, uTip.x - 2.5, uTip.y + 0.6);
-      ctx.stroke();
+      ctx.moveTo(uBase.x, uBase.y);
+      ctx.quadraticCurveTo(uArch.x, uArch.y, uTip.x, uTip.y);
+      ctx.quadraticCurveTo(uArch.x, lerp(uArch.y, uTomCtrl.y, 0.52), uBase.x - 1, lerp(uBase.y, rictus.y, 0.32));
+      ctx.fill();
+      ctx.restore();
 
       // Operculate nostril (naris) nestled in a soft nasal fossa
       const narisPt = this.model.toScreen(
@@ -5239,9 +5394,10 @@ export class SyrinxAnatomicalRenderer {
 
       // Lower mandible (mandibula / gonys) with warm reflected belly light
       const lGrad = ctx.createLinearGradient(lBase.x, rictus.y, lBase.x, lKeel.y + 4);
-      lGrad.addColorStop(0, tonePigment(plum.beakLower, -0.14));
-      lGrad.addColorStop(0.55, plum.beakLower);
-      lGrad.addColorStop(1, tonePigment(plum.beakLower, 0.14));
+      lGrad.addColorStop(0, tonePigment(plum.beakLower, 0.26));
+      lGrad.addColorStop(0.35, plum.beakLower);
+      lGrad.addColorStop(0.82, blendHex(plum.beakLower, '#372c32', 0.43));
+      lGrad.addColorStop(1, blendHex(plum.beakLower, '#90828a', 0.30));
       ctx.fillStyle = lGrad;
       ctx.strokeStyle = 'rgba(46, 28, 18, 0.70)';
       ctx.lineWidth = 0.80;
@@ -5254,10 +5410,25 @@ export class SyrinxAnatomicalRenderer {
       ctx.fill();
       ctx.stroke();
 
+      // A thin rim shows the thickness of the cutting edge as the gape opens.
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = tonePigment(plum.beakLower, 0.50, 0.66);
+      ctx.lineWidth = Math.max(0.62, scale * 0.0048);
+      ctx.beginPath();
+      ctx.moveTo(rictus.x, rictus.y + scale * 0.003);
+      ctx.quadraticCurveTo(lTomCtrl.x, lTomCtrl.y + scale * 0.003, lTip.x, lTip.y);
+      ctx.stroke();
+      ctx.restore();
+
       // Cohesive Feathered Loral & Chin Margin overlapping the keratin bill base (no comb-teeth!)
       const billFeatherCol = plum.hasMask ? '#1C1514' : plum.crown;
       const chinFeatherCol = plum.hasMask ? '#1C1514' : plum.cheek || plum.breast;
-      ctx.fillStyle = hexToRgba(billFeatherCol, 0.92);
+      const lore = ctx.createLinearGradient(uBase.x - scale * 0.017, uBase.y, rictus.x + scale * 0.014, rictus.y);
+      lore.addColorStop(0, tonePigment(billFeatherCol, 0.08, 0.85));
+      lore.addColorStop(0.55, hexToRgba(billFeatherCol, 0.93));
+      lore.addColorStop(1, blendHex(billFeatherCol, '#443942', 0.39));
+      ctx.fillStyle = lore;
       ctx.beginPath();
       ctx.moveTo(uBase.x - 3.5, uBase.y - 0.5);
       ctx.quadraticCurveTo(uBase.x + 2.8, 0.5 * (uBase.y + rictus.y), rictus.x + 0.5, rictus.y);
@@ -5265,7 +5436,10 @@ export class SyrinxAnatomicalRenderer {
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = hexToRgba(chinFeatherCol, 0.90);
+      const chin = ctx.createLinearGradient(rictus.x, rictus.y, lBase.x, lBase.y);
+      chin.addColorStop(0, blendHex(chinFeatherCol, '#45343b', 0.38, 0.90));
+      chin.addColorStop(1, hexToRgba(chinFeatherCol, 0.82));
+      ctx.fillStyle = chin;
       ctx.beginPath();
       ctx.moveTo(rictus.x + 0.5, rictus.y);
       ctx.quadraticCurveTo(lBase.x + 2.2, 0.5 * (rictus.y + lBase.y), lBase.x - 2.5, lBase.y + 0.5);
@@ -5320,17 +5494,8 @@ export class SyrinxAnatomicalRenderer {
     // 5. Allometrically Scaled Avian Tarsometatarsus & Anisodactyl Feet (or Articulated Stainless-Steel Cyborg Tarsi & Claws!)
     const legCol = plum.legColor || '#C49674';
     const bodyMassG = this.model.currentSpecies.organ?.bodyMassG ?? 35.0;
-    const hockDrop = bodyMassG <= 14 ? 0.036 : bodyMassG <= 22 ? 0.018 : isLyre ? -0.008 : 0.0;
     const legRobust = plum.isCyborg ? 1.12 : isLyre ? 1.42 : bodyMassG <= 14 ? 0.86 : bodyMassG <= 22 ? 0.92 : 1.0;
-    const clawMul = isLyre ? 1.68 : 1.0;
-    const bellyBaseY = Math.max(L.caudalBottomY + 0.062, 0.400 * m.bellyTuck);
-    const ventBaseY = 0.414 * m.bellyTuck;
-    const legSpecs = [
-      { thighNx: 0.062, thighNy: bellyBaseY - 0.032 + hockDrop * 0.45, hockNx: 0.028 + hockDrop * 0.35, hockNy: 0.506 + hockDrop, footNx: 0.136, footNy: 0.676, shade: 0.16 },
-      { thighNx: -0.092, thighNy: ventBaseY - 0.030 + hockDrop * 0.45, hockNx: -0.138 + hockDrop * 0.35, hockNy: 0.520 + hockDrop, footNx: -0.022, footNy: 0.678, shade: 0.0 },
-    ];
-
-    for (const lg of legSpecs) {
+    for (const lg of perchedLegs(this.model.currentSpecies, L)) {
       const thighPt = this.model.toScreen(lg.thighNx, lg.thighNy);
       const hockPt = this.model.toScreen(lg.hockNx, lg.hockNy);
       const footPt = this.model.toScreen(lg.footNx, lg.footNy);
@@ -5468,139 +5633,12 @@ export class SyrinxAnatomicalRenderer {
           ctx.fill();
         }
       } else {
-        // (a) Slender scuted avian tarsometatarsus + delicate intertarsal heel condyle (drawn before downy tibial cuff!)
-        ctx.fillStyle = tonePigment(legCol, -0.16 - lg.shade);
-        ctx.beginPath();
-        ctx.arc(hockPt.x, hockPt.y - 0.5, tarsusW * 0.60, 0, Math.PI * 2);
-        ctx.fill();
+        drawTarsus(ctx, hockPt, footPt, tarsusW, legCol, lg.shade);
 
-        ctx.strokeStyle = 'rgba(64, 42, 26, 0.82)';
-        ctx.lineWidth = tarsusW + 1.1;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(hockPt.x, hockPt.y - 1);
-        ctx.lineTo(footPt.x, footPt.y);
-        ctx.stroke();
-
-        ctx.strokeStyle = tonePigment(legCol, -lg.shade);
-        ctx.lineWidth = tarsusW;
-        ctx.beginPath();
-        ctx.moveTo(hockPt.x, hockPt.y - 1);
-        ctx.lineTo(footPt.x, footPt.y);
-        ctx.stroke();
-
-        // Sunlit anterior tarsal highlight & 8 fine transverse acrotarsial scute divisions
-        ctx.strokeStyle = 'rgba(255, 248, 232, 0.42)';
-        ctx.lineWidth = 0.62;
-        ctx.beginPath();
-        ctx.moveTo(hockPt.x + 0.7, hockPt.y);
-        ctx.lineTo(footPt.x + 0.7, footPt.y - 1);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(58, 38, 22, 0.42)';
-        ctx.lineWidth = 0.52;
-        for (let sc = 1; sc <= 8; sc++) {
-          const u = sc / 9.0;
-          const sx = lerp(hockPt.x, footPt.x, u);
-          const sy = lerp(hockPt.y, footPt.y, u);
-          ctx.beginPath();
-          ctx.moveTo(sx - tarsusW * 0.46, sy + 0.6);
-          ctx.lineTo(sx + tarsusW * 0.46, sy - 0.6);
-          ctx.stroke();
-        }
-
-        // (b) Soft, opaque downy crural (tibial) feather cuff overlapping the upper hock joint naturally (no wire edges!)
-        const tibCol = plum.bellyShade || plum.breast;
-        const tibGrad = ctx.createLinearGradient(thighPt.x, thighPt.y - scale * 0.018, hockPt.x, hockPt.y);
-        tibGrad.addColorStop(0, tonePigment(tibCol, -lg.shade * 0.35, 0.96));
-        tibGrad.addColorStop(0.68, tonePigment(tibCol, -0.05 - lg.shade * 0.55, 0.94));
-        tibGrad.addColorStop(1, tonePigment(tibCol, -0.12 - lg.shade * 0.70, 0.92));
-        ctx.fillStyle = tibGrad;
-        ctx.beginPath();
-        ctx.moveTo(thighPt.x - scale * 0.024, thighPt.y - scale * 0.018);
-        ctx.quadraticCurveTo(hockPt.x - scale * 0.010, 0.5 * (thighPt.y + hockPt.y) + 2, hockPt.x - tarsusW * 0.75, hockPt.y - 1.5);
-        ctx.quadraticCurveTo(hockPt.x, hockPt.y + 1.2, hockPt.x + tarsusW * 0.80, hockPt.y - 1.0);
-        ctx.quadraticCurveTo(thighPt.x + scale * 0.012, 0.5 * (thighPt.y + hockPt.y), thighPt.x + scale * 0.022, thighPt.y - scale * 0.016);
-        ctx.closePath();
-        ctx.fill();
-
-        // Gossamer sepia feather-edge whisper on the distal tibial cuff only
-        ctx.strokeStyle = 'rgba(58, 42, 28, 0.16)';
-        ctx.lineWidth = 0.44;
-        ctx.beginPath();
-        ctx.moveTo(lerp(thighPt.x, hockPt.x, 0.45) - scale * 0.008, lerp(thighPt.y, hockPt.y, 0.45));
-        ctx.quadraticCurveTo(hockPt.x - scale * 0.006, lerp(thighPt.y, hockPt.y, 0.78), hockPt.x - tarsusW * 0.70, hockPt.y - 1.5);
-        ctx.stroke();
-
-        // (c) Opposable Posterior Hallux (Digit I) & Curved Keratin Claw gripping under the bough (long digging hallux claw in Menura!)
-        const halluxMid = this.model.toScreen(lg.footNx - 0.026 * (isLyre ? 1.24 : 1.0), lg.footNy + 0.011);
-        const halluxTip = this.model.toScreen(lg.footNx - 0.020 * (isLyre ? 1.26 : 1.0), lg.footNy + 0.029 * (isLyre ? 1.18 : 1.0));
-        const toeW = Math.max(1.6, scale * 0.0080 * legRobust);
-
-        ctx.strokeStyle = 'rgba(64, 42, 26, 0.82)';
-        ctx.lineWidth = toeW + 1.0;
-        ctx.beginPath();
-        ctx.moveTo(footPt.x - 1, footPt.y);
-        ctx.quadraticCurveTo(halluxMid.x, halluxMid.y, halluxTip.x, halluxTip.y - 2);
-        ctx.stroke();
-        ctx.strokeStyle = tonePigment(legCol, -0.06 - lg.shade);
-        ctx.lineWidth = toeW * 0.90;
-        ctx.stroke();
-
-        ctx.fillStyle = '#241812';
-        ctx.beginPath();
-        ctx.moveTo(halluxTip.x - 1.6, halluxTip.y - 3.2);
-        ctx.quadraticCurveTo(halluxTip.x + 1.8 * clawMul, halluxTip.y + 2.4 * clawMul, halluxTip.x + 5.4 * clawMul, halluxTip.y + 3.4 * clawMul);
-        ctx.quadraticCurveTo(halluxTip.x + 0.8 * clawMul, halluxTip.y - 1.6, halluxTip.x - 1.6, halluxTip.y - 3.2);
-        ctx.fill();
-
-        // (d) Three Forward-Wrapping Anterior Digits (II, III, IV) + Scutes + Curved Claws
-        const toeReach = isLyre ? 1.24 : bodyMassG <= 14 ? 0.88 : 1.0;
-        const frontToes = [
-          { dx: 0.016 * toeReach, dy: 0.025 * toeReach, clawDx: 1.2 * clawMul },
-          { dx: 0.038 * toeReach, dy: 0.030 * toeReach, clawDx: 2.5 * clawMul },
-          { dx: 0.056 * toeReach, dy: 0.023 * toeReach, clawDx: 3.4 * clawMul },
-        ];
-        for (const ft of frontToes) {
-          const tMid = this.model.toScreen(lg.footNx + ft.dx * 0.65, lg.footNy - 0.003 + ft.dy * 0.36);
-          const tEnd = this.model.toScreen(lg.footNx + ft.dx, lg.footNy + ft.dy);
-
-          ctx.strokeStyle = 'rgba(64, 42, 26, 0.82)';
-          ctx.lineWidth = toeW + 1.05;
-          ctx.beginPath();
-          ctx.moveTo(footPt.x, footPt.y);
-          ctx.quadraticCurveTo(tMid.x, tMid.y, tEnd.x, tEnd.y);
-          ctx.stroke();
-
-          ctx.strokeStyle = tonePigment(legCol, -lg.shade);
-          ctx.lineWidth = toeW;
-          ctx.beginPath();
-          ctx.moveTo(footPt.x, footPt.y);
-          ctx.quadraticCurveTo(tMid.x, tMid.y, tEnd.x, tEnd.y);
-          ctx.stroke();
-
-          ctx.strokeStyle = 'rgba(58, 38, 22, 0.46)';
-          ctx.lineWidth = 0.50;
-          for (let sc = 1; sc <= 3; sc++) {
-            const su = sc / 3.8;
-            const sx = lerp(footPt.x, tEnd.x, su);
-            const sy = lerp(footPt.y, tEnd.y, su);
-            ctx.beginPath();
-            ctx.moveTo(sx - toeW * 0.45, sy + 0.45);
-            ctx.lineTo(sx + toeW * 0.45, sy - 0.45);
-            ctx.stroke();
-          }
-
-          const clawTipX = tEnd.x + ft.clawDx;
-          const clawTipY = tEnd.y + Math.max(3.4, scale * 0.015 * clawMul);
-          ctx.fillStyle = '#241812';
-          ctx.beginPath();
-          ctx.moveTo(tEnd.x - toeW * 0.40, tEnd.y - 0.8);
-          ctx.quadraticCurveTo(tEnd.x + ft.clawDx * 0.9, tEnd.y + 2.0, clawTipX, clawTipY);
-          ctx.quadraticCurveTo(tEnd.x, tEnd.y + 2.1, tEnd.x + toeW * 0.40, tEnd.y - 0.8);
-          ctx.closePath();
-          ctx.fill();
-        }
+        const toeReach = scale * 0.059 * (isLyre ? 1.24 : bodyMassG <= 14 ? 0.88 : 1);
+        const toeWidth = Math.max(1.4, scale * 0.009 * legRobust);
+        const branchDepth = roundPerch ? (lg.shade ? 0.075 : 0.080) : (isLyre ? 0.046 : 0.035);
+        drawGrippingToes(ctx, footPt, toeReach, scale * branchDepth, toeWidth, legCol, lg.shade);
       }
     }
 

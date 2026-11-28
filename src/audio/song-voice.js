@@ -8,7 +8,7 @@ const TAU = 2 * Math.PI;
 function whistleOctaves(notes) {
   const pitches = notes.map(note => note.midi).sort((a, b) => a - b);
   const median = pitches[Math.floor(pitches.length / 2)];
-  const desired = Math.round((93 - median) / 12);
+  const desired = Math.round((89 - median) / 12);
   const lowest = Math.ceil((75 - pitches[0]) / 12);
   const highest = Math.floor((113 - pitches[pitches.length - 1]) / 12);
   return lowest <= highest ? clamp(desired, lowest, highest) : desired;
@@ -39,21 +39,18 @@ export function createSongVoice(notes) {
 
     const organ = species.organ;
     const elapsed = seconds - note.start;
-    // A long held note becomes several short whistles on the same pitch.
-    const calls = Math.max(1, Math.ceil(note.duration / 0.64));
-    const period = note.duration / calls;
-    const age = elapsed % period;
-    const remaining = period - age;
-    const envelope = Math.min(1, age / Math.min(0.019, period * 0.15))
-      * Math.min(1, remaining / Math.min(0.048, period * 0.29));
+    const remaining = note.duration - elapsed;
+    const envelope = Math.min(1, elapsed / Math.min(0.014, note.duration * 0.15))
+      * Math.min(1, remaining / Math.min(0.028, note.duration * 0.22));
     const strength = clamp(note.velocity ?? 0.8, 0, 1);
-    const pressure = (1.38 + 0.84 * strength) * envelope;
+    const breath = 1 + 0.035 * Math.min(1, elapsed / 0.3) * Math.sin(TAU * organ.warbleHz * elapsed / 10);
+    const pressure = (1.38 + 0.84 * strength) * envelope * breath;
 
     // A brief scoop, settled whistle, and falling tip make each attack avian
     // while keeping most of the call close to the source note's pitch.
-    const scoop = -(index % 3 === 0 ? 1.9 : 1.25) * Math.exp(-age / 0.021);
-    const tip = -1.25 * Math.exp(-remaining / 0.024);
-    const warble = 0.19 * Math.min(1, age / 0.12) * Math.sin(TAU * organ.warbleHz * age * 0.54);
+    const scoop = -0.65 * Math.exp(-elapsed / 0.016);
+    const tip = -0.45 * Math.exp(-remaining / 0.015);
+    const warble = 0.12 * Math.min(1, elapsed / 0.18) * Math.sin(TAU * organ.warbleHz * elapsed * 0.45);
     const pitch = clamp(note.midi + transpose, 72, 115) + scoop + tip + warble;
     const frequency = 440 * 2 ** ((pitch - 69) / 12);
     // The live worklet oscillates about 1.7% above its inverse solver's
