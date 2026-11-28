@@ -1,0 +1,106 @@
+[hidden] { display: none !important; }
+html:has(body.is-home), body.is-home { height: 100%; overflow: hidden; background: #f7f5ec; }
+.landing {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  color-scheme: light;
+  background: radial-gradient(ellipse at 50% 48%, #fffaf1 0%, #f7f5ec 47%, #e9eedf 100%);
+}
+.landing-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.landing-title {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(50% + 68px);
+  width: calc(100% - 32px);
+  color: #315b49;
+  text-align: center;
+  font: 800 clamp(56px, 9vw, 112px)/1.15 var(--sans);
+  letter-spacing: -.04em;
+  pointer-events: none;
+}
+.landing-title-ink { display: grid; filter: url(#birdistic-threshold) blur(.6px); }
+.landing-title-ink > span { grid-area: 1 / 1; }
+#landing-title-next { opacity: 0; }
+.landing-enter {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 158px;
+  height: 62px;
+  border: 1px solid #426955;
+  border-radius: 40px;
+  background: #315b49;
+  color: #fffaf0;
+  box-shadow: 0 5px 0 #254d3e12, 0 12px 35px #315b4912, inset 0 1px 0 #ffffff1a;
+  text-decoration: none;
+  font: 500 18px/1 var(--sans);
+  letter-spacing: .02em;
+  transition: background .2s, box-shadow .2s;
+}
+.landing-enter:hover { background: #3e6d56; box-shadow: 0 5px 0 #254d3e12, 0 12px 40px #315b4926; }
+.landing-enter:focus-visible { outline: 2px solid #315b49; outline-offset: 6px; }
+.sky-sun { position: absolute; top: 10%; right: 12%; width: clamp(85px, 12vw, 165px); aspect-ratio: 1; border-radius: 50%; background: #f1d798; box-shadow: 0 0 0 16px #f1d79813, 0 0 0 34px #f1d7980a; opacity: .65; }
+.sky-cloud { position: absolute; width: clamp(110px, 16vw, 230px); height: 90px; color: #fffdf7; opacity: .8; }
+.cloud-one { top: 13%; left: 17%; transform: rotate(-4deg); }
+.cloud-two { top: 36%; right: -3%; width: clamp(160px, 20vw, 300px); opacity: .6; }
+.cloud-three { bottom: 18%; left: 38%; width: clamp(100px, 13vw, 180px); opacity: .6; }
+.sky-sprig { position: absolute; bottom: -12px; width: clamp(150px, 23vw, 330px); height: auto; aspect-ratio: 300 / 290; }
+.sprig-left { left: -12px; }
+.sprig-right { right: -18px; transform: scaleX(-1); width: clamp(130px, 19vw, 280px); opacity: .8; }
+.sky-spark { position: absolute; width: 16px; height: 16px; color: #d3b579; opacity: .65; }
+.spark-one { left: 9%; top: 38%; width: 12px; }
+.spark-two { right: 31%; top: 13%; width: 12px; }
+.spark-three { right: 22%; bottom: 26%; }
+.spark-four { left: 30%; bottom: 32%; width: 10px; color: #93ac90; }
+.sky-flight {
+  --bird-body: #76a69e;
+  --bird-wing: #4c847c;
+  --bird-belly: #d7e5ce;
+  --bird-cheek: #b3cbb8;
+  position: absolute;
+  left: -210px;
+  top: var(--altitude);
+  width: var(--bird-size, clamp(90px, 12vw, 170px));
+  animation: sky-crossing var(--flight-time, 36s) linear var(--flight-delay, 0s) infinite;
+}
+.bird-gold { --bird-body: #e8bd61; --bird-wing: #cda048; --bird-belly: #f9e4a9; --bird-cheek: #f3d48a; }
+.bird-rose { --bird-body: #d9917a; --bird-wing: #b96f5d; --bird-belly: #f3cbb0; --bird-cheek: #edb19b; }
+.bird-lilac { --bird-body: #a29bb9; --bird-wing: #7e799c; --bird-belly: #e0d8e6; --bird-cheek: #c6b7ce; }
+.bird-sway { animation: sky-sway 5s ease-in-out infinite; }
+.flying-bird { display: block; width: 100%; height: auto; aspect-ratio: 205 / 165; overflow: visible; }
+.flies-left { animation-direction: reverse; }
+.flies-left .flying-bird { transform: scaleX(-1); }
+.sky-wing { transform-box: fill-box; transform-origin: 93% 95%; animation: sky-flap 1.2s ease-in-out infinite; }
+.sky-wing-far { animation-direction: reverse; animation-duration: 1.2s; }
+.flight-one { --altitude: 7%; --flight-delay: -8s; --flight-time: 39s; }
+.flight-two { --altitude: 18%; --flight-delay: -9s; --flight-time: 34s; --bird-size: clamp(80px, 9vw, 135px); }
+.flight-three { --altitude: 32%; --flight-delay: -5s; --flight-time: 43s; --bird-size: clamp(95px, 13vw, 180px); }
+.flight-four { --altitude: 52%; --flight-delay: -6s; --flight-time: 38s; --bird-size: clamp(75px, 8vw, 115px); }
+.flight-five { --altitude: 67%; --flight-delay: -23s; --flight-time: 46s; }
+.flight-six { --altitude: 78%; --flight-delay: -27s; --flight-time: 41s; --bird-size: clamp(90px, 11vw, 150px); }
+.flight-seven { --altitude: 86%; --flight-delay: -5s; --flight-time: 48s; --bird-size: clamp(70px, 8vw, 110px); }
+.flight-eight { --altitude: 4%; --flight-delay: -35s; --flight-time: 45s; --bird-size: clamp(65px, 7vw, 95px); }
+.flight-two .bird-sway, .flight-five .bird-sway { animation-delay: -2s; }
+.flight-three .bird-sway, .flight-six .bird-sway { animation-delay: -3.5s; }
+.landing.is-still *, .landing[hidden] * { animation-play-state: paused; }
+@keyframes sky-crossing { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 420px)); } }
+@keyframes sky-sway { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-22px) rotate(4deg); } }
+@keyframes sky-flap { 0%, 100% { transform: rotate(-8deg) scaleY(1); } 50% { transform: rotate(25deg) scaleY(.65); } }
+@media (max-width: 600px) {
+  .landing-enter { width: 142px; height: 58px; font-size: 17px; }
+  .sky-sun { top: 9%; right: 9%; }
+  .cloud-one { left: 5%; top: 19%; }
+  .cloud-three { left: 30%; bottom: 22%; }
+  .flight-three { --flight-delay: -12s; }
+  .flight-four { --altitude: 58%; --flight-delay: -12s; }
+  .flight-eight { --flight-delay: -28s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing * { animation-play-state: paused !important; transition: none !important; }
+  .landing-title-ink { filter: none; }
+}

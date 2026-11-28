@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f5ec" />
+  <title>Birdistic - Your music, with wings</title>
+  <meta name="description" content="Turn your favorite melody into birdsong. Import audio or MIDI, choose a bird, and hear it sing." />
+  <meta property="og:title" content="Birdistic - Birdsong studio" />
+  <meta property="og:description" content="Import a melody and hear six songbird voices bring it to life." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./song-panel.css" />
+  <link rel="stylesheet" href="./neural-implant.css" />
+  <link rel="stylesheet" href="./landing.css" />
+</head>
+<body class="is-home">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-defs" aria-hidden="true">
+    <symbol id="i-birdistic" viewBox="0 0 36 36">
+      <path fill="currentColor" d="m1.4 14.8 10.9 2.6-5.8-11 16.2 10.2 3.6-3.6c1.8-1.8 4.6-1.4 5.8.9l3.1 1.2-4 1.4-6.6 7.6c-2 2.3-4.3 3.1-7.9 3l-7.7-.2 6.4-4.3z"/>
+      <path fill="#171a18" d="m10.7 11.9 11.2 7.4-3.7.6z"/>
+      <circle cx="29" cy="14.4" r=".9" fill="#171a18"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4.5 4.5L12 4l4.5 4.5M4.5 16.5v3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-desk" viewBox="0 0 24 24"><path d="M4 6h7m5 0h4M4 12h2m5 0h9M4 18h10m5 0h1"/><circle cx="13.5" cy="6" r="2.3"/><circle cx="8.5" cy="12" r="2.3"/><circle cx="16.5" cy="18" r="2.3"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5.5c-3-2.1-6-2.3-9-1v15c3-1.4 6.1-1.1 9 1 3-2.1 6-2.4 9-1v-15c-3-1.3-6-1.1-9 1Zm0 0v15"/></symbol>
+    <symbol id="i-anatomy" viewBox="0 0 24 24"><path d="M8.5 3v6c0 1.9-1.1 3.2-3 4.6C3.7 15 3 16.4 3.6 19.8l3.4-.6c-.3-1.9.2-2.5 1.2-3.3l3.8-2.8 3.8 2.8c1 .8 1.5 1.4 1.2 3.3l3.4.6c.6-3.4-.1-4.8-1.9-6.2-1.9-1.4-3-2.7-3-4.6V3M9 6h6m-6 3h6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.2a2.7 2.7 0 0 1 5.4.2c0 2-2.7 2.1-2.7 4.3m0 2.7h.01"/></symbol>
+    <symbol id="i-demo" viewBox="0 0 24 24"><path d="m6 8 11-2v11M6 8v11"/><ellipse cx="3.9" cy="19" rx="2.2" ry="1.7"/><ellipse cx="14.9" cy="17" rx="2.2" ry="1.7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <main id="landing" class="landing" aria-label="Birdistic welcome">
+    <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <filter id="birdistic-threshold" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 255 -140"/></filter>
+        <symbol id="sky-bird" viewBox="0 -50 205 165">
+          <path d="m67 65-61 8 22-23-18-8 69 1" fill="var(--bird-wing)"/>
+          <path class="sky-wing sky-wing-far" d="M101 55Q69 0 101-31q34 35 26 89" fill="var(--bird-belly)"/>
+          <path d="M62 44q30-12 53-7 1-25 26-25 29 1 33 27-9 1-16 13-12 42-55 46-30 1-41-54" fill="var(--bird-body)"/>
+          <path d="M97 80q32 4 57-25-12 38-50 41-16-1-25-14" fill="var(--bird-belly)"/>
+          <path class="sky-wing" d="M115 57Q58 53 39-4q-6-20 0-39 58 24 76 100" fill="var(--bird-wing)"/>
+          <path d="m171 34 20 9-22 6" fill="#c88a50"/>
+          <circle cx="154" cy="31" r="4" fill="#30483f"/><circle cx="155" cy="30" r="1.3" fill="#fffbed"/>
+          <ellipse cx="157" cy="47" rx="7" ry="4" fill="var(--bird-cheek)"/>
+          <path d="m106 98-3 9m17-12 1 9" fill="none" stroke="#61705a" stroke-width="2.5" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="sky-cloud" viewBox="0 0 200 80"><path d="M24 68C0 68 0 36 25 34c-2-34 52-43 64-14 22-20 58-7 57 17 43-12 63 31 28 31z" fill="currentColor"/></symbol>
+        <symbol id="sky-star" viewBox="0 0 24 24"><path d="m12 0 3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="currentColor"/></symbol>
+        <symbol id="sky-flower" viewBox="-30 -30 60 60">
+          <g fill="#fffaf0"><ellipse cy="-14" rx="8" ry="13"/><ellipse cy="14" rx="8" ry="13"/><ellipse cx="-14" rx="13" ry="8"/><ellipse cx="14" rx="13" ry="8"/><ellipse cy="-14" rx="8" ry="13" transform="rotate(45)"/><ellipse cy="14" rx="8" ry="13" transform="rotate(45)"/><ellipse cx="-14" rx="13" ry="8" transform="rotate(45)"/><ellipse cx="14" rx="13" ry="8" transform="rotate(45)"/></g>
+          <circle r="8" fill="#e3b75f"/><circle cx="-2" cy="-2" r="2" fill="#f4d68f"/>
+        </symbol>
+        <symbol id="sky-sprig" viewBox="0 0 300 290">
+          <g fill="none" stroke="#99ae87" stroke-width="3" stroke-linecap="round"><path d="M30 290Q69 204 49 82M60 290q33-106 110-138M97 290q65-51 148-45M34 279q-9-62-31-87"/></g>
+          <g fill="#b0c09c"><path d="M52 165q-47-4-48-45 43 3 48 45M52 190q-2-50 39-57 3 40-39 57M43 114q-35-5-30-37 30 0 30 37M95 221q-33-17-23-49 32 14 23 49M123 192q-3-37 32-49 10 34-32 49M160 264q-29-23-14-50 28 13 14 50M185 255q9-38 43-28-7 32-43 28"/></g>
+          <g fill="#d0d9b9"><path d="M43 230q-38-13-43-51 38 8 43 51M75 268q12-43 48-29-11 33-48 29M207 250q-2-36 31-42 8 28-31 42"/></g>
+          <use href="#sky-flower" x="24" y="47" width="49" height="49"/>
+          <use href="#sky-flower" x="147" y="126" width="42" height="42"/>
+          <use href="#sky-flower" x="225" y="224" width="34" height="34"/>
+        </symbol>
+      </defs>
+    </svg>
+    <div class="landing-sky" aria-hidden="true">
+      <div class="sky-sun"></div>
+      <svg class="sky-cloud cloud-one"><use href="#sky-cloud"/></svg>
+      <svg class="sky-cloud cloud-two"><use href="#sky-cloud"/></svg>
+      <svg class="sky-cloud cloud-three"><use href="#sky-cloud"/></svg>
+      <svg class="sky-sprig sprig-left"><use href="#sky-sprig"/></svg>
+      <svg class="sky-sprig sprig-right"><use href="#sky-sprig"/></svg>
+      <svg class="sky-spark spark-one"><use href="#sky-star"/></svg>
+      <svg class="sky-spark spark-two"><use href="#sky-star"/></svg>
+      <svg class="sky-spark spark-three"><use href="#sky-star"/></svg>
+      <svg class="sky-spark spark-four"><use href="#sky-star"/></svg>
+      <div class="sky-flight flight-one"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-two bird-gold flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-three bird-rose"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-four bird-lilac flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-five bird-gold"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-six flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-seven bird-rose flies-left"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+      <div class="sky-flight flight-eight bird-lilac"><div class="bird-sway"><svg class="flying-bird"><use href="#sky-bird"/></svg></div></div>
+    </div>
+    <h1 class="landing-title" aria-label="Birdistic"><span class="landing-title-ink" aria-hidden="true"><span id="landing-title-text">Birdistic</span><span id="landing-title-next">Futuristic</span></span></h1>
+    <a id="landing-enter" class="landing-enter" href="#studio" aria-describedby="landing-motion-help">Enter</a>
+    <span id="landing-motion-help" class="sr-only">Press Escape to pause or resume the flying birds.</span>
+  </main>
+
+  <main id="studio" class="studio" aria-label="Birdistic songbird studio" hidden>
+    <div class="floor-grid" aria-hidden="true"></div>
+    <header class="studio-tools" id="studio-header">
+      <div class="identity-glass glass">
+        <a class="wordmark" href="#home" aria-label="Birdistic home"><svg aria-hidden="true"><use href="#i-birdistic"/></svg>birdistic</a>
+        <span class="glass-divider" aria-hidden="true"></span>
+        <button id="open-guide" class="utility-icon" type="button" aria-label="Field guide" title="Field guide"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></button>
+        <button id="open-help" class="utility-icon" type="button" aria-label="How it works" title="How it works"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
+      </div>
+      <div class="session-tools">
+        <nav class="session-glass glass" aria-label="Studio controls">
+          <button id="open-anatomy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-anatomy"/></svg>Anatomy</button>
+          <span class="glass-divider" aria-hidden="true"></span>
+          <button id="toggle-song-panel" type="button" aria-controls="song-panel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Import song</button>
+        </nav>
+        <div class="playback-glass glass" aria-label="Quick playback">
+          <button id="quick-play" type="button" aria-pressed="false">Play</button>
+          <span class="glass-divider" aria-hidden="true"></span>
+          <span id="quick-track">Ode to Joy</span>
+        </div>
+      </div>
+    </header>
+
+      <div class="tilted-card-host studio-tilt" data-tilted-card="studio">
+        <section id="studio-cover" class="tilted-card-surface" data-tilt-surface aria-label="Live bird performance">
+          <canvas id="studio-canvas" aria-label="Animated songbird on its perch"></canvas>
+          <button id="activate-bird" type="button" aria-label="Play neural chip animation for the current bird">
+            <span class="implant-hint"><span aria-hidden="true">✦</span> Click bird to connect</span>
+          </button>
+          <span id="neural-announcement" class="sr-only" role="status" aria-live="polite"></span>
+        </section>
+      </div>
+      <div class="specimen-caption">
+        <div class="live-state"><span class="stage-led" aria-hidden="true"></span><span id="stage-status">Standby</span></div>
+        <h1 id="stage-name" tabindex="-1">Wood Thrush</h1>
+        <p id="stage-latin" lang="la">Hylocichla mustelina</p>
+        <div id="neural-hud" class="neural-hud" hidden>
+          <span id="neural-title">Aligning implant</span>
+          <span class="neural-progress-track" aria-hidden="true"><i id="neural-progress-bar"></i></span>
+          <button id="skip-implant" type="button">Skip intro</button>
+        </div>
+      </div>
+
+    <section class="voices glass" aria-label="Bird voices">
+      <button id="voice-prev" class="dock-arrow" type="button" aria-label="Previous bird"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <div id="voice-lineup" class="voice-lineup" role="group" aria-label="Select a bird voice">
+        <button type="button" data-voice="0" aria-label="Wood Thrush" title="Wood Thrush" aria-pressed="true"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Thrush</span></button>
+        <button type="button" data-voice="1" aria-label="Northern Cardinal" title="Northern Cardinal" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Cardinal</span></button>
+        <button type="button" data-voice="2" aria-label="Waterslager Canary" title="Waterslager Canary" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Canary</span></button>
+        <button type="button" data-voice="3" aria-label="Zebra Finch" title="Zebra Finch" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Finch</span></button>
+        <button type="button" data-voice="4" aria-label="Common Nightingale" title="Common Nightingale" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Nightingale</span></button>
+        <button type="button" data-voice="5" aria-label="Superb Lyrebird" title="Superb Lyrebird" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Lyrebird</span></button>
+      </div>
+      <button id="voice-next" class="dock-arrow" type="button" aria-label="Next bird"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </section>
+  </main>
+
+  <dialog id="song-panel" aria-labelledby="desk-heading">
+        <div class="desk-head"><h2 id="desk-heading">Sound desk</h2><button class="dialog-close" id="close-song-panel" type="button" aria-label="Close sound desk"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <label class="drop-well">
+          <input id="song-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aif,.aiff,.mid,.midi" />
+          <span class="upload-mark"><svg class="icon upload-icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+          <strong>Import a song</strong>
+          <span class="drop-prompt">Drop an MP3, WAV, or MIDI · <u>Browse</u></span>
+        </label>
+        <div id="song-transport" role="group" aria-label="Song playback">
+          <div class="track-info">
+            <div class="track-copy">
+              <div id="song-source">Demo melody</div>
+              <h3 id="song-title">Ode to Joy</h3>
+            </div>
+            <button id="song-demo" type="button" aria-label="Play the Ode to Joy demo"><svg class="icon" aria-hidden="true"><use href="#i-demo"/></svg>Try demo</button>
+          </div>
+          <div class="wave-track">
+            <canvas id="song-waveform" aria-hidden="true"></canvas>
+            <input id="song-seek" type="range" min="0" max="12" step="0.01" value="0" aria-label="Song position" />
+          </div>
+          <div class="song-clock"><span id="song-elapsed">0:00</span><span id="song-duration">0:11</span></div>
+          <button id="song-play" type="button" aria-pressed="false">Play</button>
+        </div>
+        <p id="song-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </dialog>
+
+  <dialog id="guide-dialog" class="info-dialog" aria-labelledby="guide-heading">
+    <div class="dialog-head"><h2 id="guide-heading">Field guide</h2><button class="dialog-close" type="button" data-close-dialog aria-label="Close field guide"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p>Listen for these differences when you switch the bird singing your melody.</p>
+    <dl id="guide-entries">
+      <div><dt>Wood Thrush</dt><dd>Warm, flutelike tones with two voices that can sound together.</dd></div>
+      <div><dt>Northern Cardinal</dt><dd>Clear whistles that slide between pitches.</dd></div>
+      <div><dt>Waterslager Canary</dt><dd>Soft rolling phrases with a bubbling quality.</dd></div>
+      <div><dt>Zebra Finch</dt><dd>Short, buzzy notes and quick changes in rhythm.</dd></div>
+      <div><dt>Common Nightingale</dt><dd>Whistles that swell into bright, fast trills.</dd></div>
+      <div><dt>Superb Lyrebird</dt><dd>A mix of whistles and clicks with a wide range of tones.</dd></div>
+    </dl>
+  </dialog>
+  <dialog id="help-dialog" class="info-dialog" aria-labelledby="help-heading">
+    <div class="dialog-head"><h2 id="help-heading">How it works</h2><button class="dialog-close" type="button" data-close-dialog aria-label="Close help"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <ol class="help-steps">
+      <li><strong>Choose a melody.</strong><p>Drop a song onto the sound desk or play the built-in demo. MIDI includes exact note data. For audio, a solo voice or instrument gives the clearest melody.</p></li>
+      <li><strong>Pick a voice.</strong><p>Choose a bird from the lineup. Each uses a different model of the syrinx, the organ birds use to sing.</p></li>
+      <li><strong>Press play.</strong><p>The bird follows the melody and rhythm with its own calls. Drag across the waveform to move through the song.</p></li>
+    </ol>
+    <p class="source-credit">Built with the <a href="https://ai.studio/apps/d65b7cc3-b6d6-4724-b241-6f3fa22a2d9e" target="_blank" rel="noopener noreferrer">original interactive syrinx model</a>.</p>
+  </dialog>
+  <dialog id="anatomy-dialog" aria-labelledby="anatomy-heading">
+    <div class="floor-grid" aria-hidden="true"></div>
+    <header class="anatomy-toolbar">
+      <div class="identity-glass glass">
+        <button class="wordmark" type="button" data-close-dialog aria-label="Return to Birdistic studio"><svg aria-hidden="true"><use href="#i-birdistic"/></svg>birdistic</button>
+        <span class="glass-divider" aria-hidden="true"></span>
+        <h2 id="anatomy-heading">Syrinx anatomy</h2>
+      </div>
+      <nav class="session-glass glass" aria-label="Anatomy controls">
+        <button id="anatomy-play" type="button" aria-pressed="false">Play call</button>
+        <span class="glass-divider" aria-hidden="true"></span>
+        <button type="button" data-close-dialog><svg class="icon anatomy-back" aria-hidden="true"><use href="#i-chevron"/></svg>Studio</button>
+      </nav>
+    </header>
+    <p class="anatomy-hint">Drag a label or organ to shape the voice.</p>
+    <div class="tilted-card-host anatomy-tilt" data-tilted-card="anatomy">
+      <div id="instrument-stage" class="tilted-card-surface" data-tilt-surface><canvas id="syrinx-canvas" aria-label="Interactive cross-section of the bird’s vocal anatomy and live voice spectrum"></canvas></div>
+    </div>
+    <div class="anatomy-dock">
+      <div class="anatomy-caption">
+        <p id="anatomy-species">Wood Thrush</p>
+        <p id="anatomy-latin" lang="la">Hylocichla mustelina</p>
+      </div>
+      <div class="voices glass" role="group" aria-label="Anatomy voices">
+        <button id="anatomy-prev" class="dock-arrow" type="button" aria-label="Previous anatomy voice"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <div id="anatomy-lineup" class="voice-lineup" role="group" aria-label="Select a voice">
+        <button type="button" data-anatomy-voice="0" aria-label="Wood Thrush" title="Wood Thrush" aria-pressed="true"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Thrush</span></button>
+        <button type="button" data-anatomy-voice="1" aria-label="Northern Cardinal" title="Northern Cardinal" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Cardinal</span></button>
+        <button type="button" data-anatomy-voice="2" aria-label="Waterslager Canary" title="Waterslager Canary" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Canary</span></button>
+        <button type="button" data-anatomy-voice="3" aria-label="Zebra Finch" title="Zebra Finch" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Finch</span></button>
+        <button type="button" data-anatomy-voice="4" aria-label="Common Nightingale" title="Common Nightingale" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Nightingale</span></button>
+        <button type="button" data-anatomy-voice="5" aria-label="Superb Lyrebird" title="Superb Lyrebird" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Lyrebird</span></button>
+        <button type="button" data-anatomy-voice="6" aria-label="SynthBird" title="SynthBird" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>SynthBird</span></button>
+        </div>
+        <button id="anatomy-next" class="dock-arrow" type="button" aria-label="Next anatomy voice"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

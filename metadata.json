@@ -1,0 +1,6 @@
+{
+  "name": "Birdistic",
+  "description": "A local birdsong studio. Import a melody and perform it with six interactive songbird voices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
