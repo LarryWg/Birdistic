@@ -60,13 +60,14 @@ button, a { touch-action: manipulation; }
 }
 .studio-tools { position: absolute; z-index: 5; top: max(var(--edge),env(safe-area-inset-top)); left: var(--edge); right: var(--edge); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
 .studio-tools > * { pointer-events: auto; }
+.studio-tools > .wordmark { min-height: 40px; }
 .identity-glass, .session-glass, .playback-glass { display: flex; align-items: center; border-radius: 30px; }
 .identity-glass { gap: 4px; padding: 7px 12px; }
 .wordmark { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: none; color: var(--burgundy); text-decoration: none; white-space: nowrap; font-size: 22px; font-weight: 670; line-height: 1; letter-spacing: -.08em; }
 .wordmark svg { width: 26px; height: 26px; color: var(--copper); }
 .glass-divider { width: 1px; height: 15px; background: var(--rule); flex: 0 0 auto; margin-inline: 4px; }
 .session-glass button, #quick-play, .dock-arrow { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; border: 0; border-radius: 18px; background: transparent; color: var(--ink); font: 550 12px/1.1 var(--sans); }
-.studio-tools :is(button,a):hover, .dock-arrow:hover { background: #fff8eaa8; }
+.studio-tools button:hover, .dock-arrow:hover { background: #fff8eaa8; }
 .session-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
 .session-glass { padding: 4px; }
 .session-glass button { padding-inline: 8px; }
@@ -152,7 +153,12 @@ dialog::backdrop { background: #492a2647; }
 #song-source, .song-clock { color: var(--muted); font: 500 10px/1.3 var(--mono); }
 #song-source { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
 #song-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 6px; font-size: 19px; line-height: 1.1; letter-spacing: -.04em; font-weight: 590; }
-#song-demo { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 6px 9px; border: 1px solid var(--rule); border-radius: 15px; background: #fff6e6bf; color: var(--muted); font-size: 10px; }
+.preset-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 550; }
+.preset-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-bottom: 15px; }
+#song-preset, #song-demo { min-height: 34px; border: 1px solid var(--rule); border-radius: 8px; background: #fff6e6bf; color: var(--ink); font: 500 12px var(--sans); }
+#song-preset { min-width: 0; width: 100%; padding: 4px 6px; text-overflow: ellipsis; }
+#song-preset:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 2px; }
+#song-demo { display: inline-flex; justify-content: center; align-items: center; gap: 5px; padding: 4px 9px; }
 #song-demo .icon { width: 13px; height: 13px; }
 .wave-track { position: relative; height: 33px; margin-top: 12px; }
 #song-waveform, #song-seek { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -220,8 +226,9 @@ dialog::backdrop { background: #492a2647; }
   :root { --edge: 12px; }
   .studio-tools { gap: 4px; }
   .identity-glass { gap: 0; padding: 6px 9px; }
-  .identity-glass .wordmark { font-size: 19px; }
-  .identity-glass .wordmark svg { width: 21px; height: 21px; }
+  .studio-tools > .wordmark { min-height: 34px; }
+  .wordmark { font-size: 19px; }
+  .wordmark svg { width: 21px; height: 21px; }
   .identity-glass .glass-divider { margin-inline: 2px; }
   .session-glass { padding: 3px; }
   .session-glass button { gap: 3px; padding-inline: 5px; font-size: 11px; }
@@ -235,7 +242,7 @@ dialog::backdrop { background: #492a2647; }
 }
 @media (max-width: 340px) {
   .identity-glass .glass-divider { display: none; }
-  .identity-glass .wordmark { font-size: 17px; }
+  .wordmark { font-size: 17px; }
   .session-glass button .icon { display: none; }
 }
 @media (max-height: 510px) and (orientation: landscape) {

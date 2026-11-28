@@ -92,9 +92,7 @@
       <svg class="sky-sprig sprig-right"><use href="#sky-sprig"/></svg>
     </div>
     <header class="studio-tools" id="studio-header">
-      <div class="identity-glass glass">
-        <a class="wordmark" href="#home" aria-label="Birdistic home"><svg aria-hidden="true"><use href="#i-birdistic"/></svg>birdistic</a>
-      </div>
+      <a class="wordmark" href="#home" aria-label="Birdistic home"><svg aria-hidden="true"><use href="#i-birdistic"/></svg>birdistic</a>
       <div class="session-tools">
         <nav class="session-glass glass" aria-label="Studio controls">
           <button id="open-anatomy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-anatomy"/></svg>Anatomy</button>
@@ -151,13 +149,17 @@
           <strong>Import a song</strong>
           <span class="drop-prompt">MP3, MP4, WAV, or MIDI · <u>Browse</u></span>
         </label>
+        <label for="song-preset" class="preset-label">Song preset</label>
+        <div class="preset-controls">
+          <select id="song-preset"></select>
+          <button id="song-demo" type="button"><svg class="icon" aria-hidden="true"><use href="#i-demo"/></svg>Play preset</button>
+        </div>
         <div id="song-transport" role="group" aria-label="Song playback">
           <div class="track-info">
             <div class="track-copy">
-              <div id="song-source">Demo melody</div>
+              <div id="song-source">Preset melody</div>
               <h3 id="song-title">Ode to Joy</h3>
             </div>
-            <button id="song-demo" type="button" aria-label="Play the Ode to Joy demo"><svg class="icon" aria-hidden="true"><use href="#i-demo"/></svg>Try demo</button>
           </div>
           <div class="wave-track">
             <canvas id="song-waveform" aria-hidden="true"></canvas>

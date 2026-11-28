@@ -1,5 +1,6 @@
 import { createSongVoice } from '../audio/song-voice.js';
 import { parseMidiSong } from '../driver/midi-song.js';
+import { SONG_PRESETS } from '../driver/song-presets.js';
 import { transcribeSong } from '../driver/song-transcription.js';
 import { MelodyWaveform } from '../render/melody-waveform.js';
 
@@ -7,22 +8,6 @@ const formatTime = seconds => {
   const whole = Math.floor(seconds);
   return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
 };
-
-function odeToJoy() {
-  const beats = [
-    [64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1],
-    [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, 0.5], [62, 2],
-    [64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1],
-    [60, 1], [60, 1], [62, 1], [64, 1], [62, 1.5], [60, 0.5], [60, 2],
-  ];
-  let duration = 0;
-  const notes = beats.map(([midi, length]) => {
-    const start = duration;
-    duration += length * 0.37;
-    return { midi, start, duration: length * 0.37 - 0.042, velocity: 0.8 };
-  });
-  return { notes, duration };
-}
 
 export class SongPlayer {
   constructor(model, audio) {
@@ -77,10 +62,16 @@ export class SongPlayer {
       fileInput.value = '';
       if (file) this.importFile(file);
     });
+    const presetSelect = element('preset');
+    for (const preset of SONG_PRESETS) {
+      presetSelect.add(new Option(preset.title, preset.id));
+    }
     element('demo').addEventListener('click', () => {
+      const preset = SONG_PRESETS.find(song => song.id === presetSelect.value);
+      if (!preset) return;
       this.cancelImport();
       this.pause();
-      this.loadDemo();
+      this.loadPreset(preset);
       this.play();
     });
     const togglePlay = () => {
@@ -140,11 +131,11 @@ export class SongPlayer {
       if (document.hidden) this.pause();
     });
 
-    this.loadDemo();
+    this.loadPreset(SONG_PRESETS[0]);
   }
 
-  loadDemo() {
-    this.load('Ode to Joy', odeToJoy(), 'Demo melody');
+  loadPreset(preset) {
+    this.load(preset.title, preset.createSong(), 'Preset melody');
   }
 
   openPanel() {
