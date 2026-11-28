@@ -193,7 +193,7 @@
         <p id="anatomy-species">Wood Thrush</p>
         <p id="anatomy-latin" lang="la">Hylocichla mustelina</p>
       </div>
-      <div class="voices glass" role="group" aria-label="Anatomy voices">
+      <div id="anatomy-voices" class="voices glass" role="group" aria-label="Anatomy voices">
         <button id="anatomy-prev" class="dock-arrow" type="button" aria-label="Previous anatomy voice"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         <div id="anatomy-lineup" class="voice-lineup" role="group" aria-label="Select a voice">
         <button type="button" data-anatomy-voice="0" aria-label="Wood Thrush" title="Wood Thrush" aria-pressed="true"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>Thrush</span></button>
@@ -205,6 +205,10 @@
         <button type="button" data-anatomy-voice="6" aria-label="SynthBird" title="SynthBird" aria-pressed="false"><span class="voice-art"><canvas aria-hidden="true"></canvas></span><span class="voice-name"><i aria-hidden="true"></i>SynthBird</span></button>
         </div>
         <button id="anatomy-next" class="dock-arrow" type="button" aria-label="Next anatomy voice"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </div>
+      <div id="custom-bird-dock" class="voices glass" role="group" aria-label="Custom SynthBirds" hidden>
+        <button id="custom-birds-back" type="button"><svg class="icon anatomy-back" aria-hidden="true"><use href="#i-chevron"/></svg>All birds</button>
+        <div id="custom-bird-lineup" class="voice-lineup"></div>
       </div>
     </div>
   </dialog>

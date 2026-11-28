@@ -39,7 +39,7 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
     const pixelHeight = Math.round(height * dpr);
     const resized = !this.viewport || this.viewport.width !== width || this.viewport.height !== height
       || this.viewport.dpr !== dpr;
-    if (this.cachedSpecies !== currentSpecies || resized) {
+    if (this.cachedSpecies !== currentSpecies || this.cachedPlumage !== currentSpecies.plumage || resized) {
       feathers.width = pixelWidth;
       feathers.height = pixelHeight;
       const paint = feathers.getContext('2d');
@@ -63,6 +63,7 @@ export class StudioBird extends SyrinxAnatomicalRenderer {
       }
       this.flight.invalidate();
       this.cachedSpecies = currentSpecies;
+      this.cachedPlumage = currentSpecies.plumage;
     }
     ctx.clearRect(0, 0, width, height);
     this.depth.draw(ctx, width, height, scale, hideBird);
@@ -140,7 +141,7 @@ export function portraitCamera(width, height, species) {
   return {scale, cx: width * 0.58, cy: height * 0.48};
 }
 
-export function drawVoicePortrait(canvas, species) {
+export function drawVoicePortrait(canvas, species, customColor) {
   if (!portraitModel) {
     portraitModel = new SyrinxAnatomyModel();
     portraitRenderer = new SyrinxAnatomicalRenderer(portraitModel);
@@ -154,8 +155,18 @@ export function drawVoicePortrait(canvas, species) {
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   Object.assign(portraitModel.layout, portraitCamera(width, height, species));
-  portraitRenderer._drawBirdExteriorBack(ctx, portraitModel.landmarks, null, { fullPlumage: true, showFoldedWing: Boolean(species.isSynthBird) });
-  drawLayeredWing(ctx, portraitModel);
-  applyPlumageRelief(ctx, portraitModel);
-  portraitRenderer._drawBirdFaceAndFeet(ctx, portraitModel.landmarks, null);
+  // Saved synth portraits each have their own color, independent of the live bird.
+  if (customColor && species.isSynthBird) {
+    const plumage = { ...species.plumage, customColor, body: customColor, crown: customColor, wing: customColor };
+    portraitRenderer.model = Object.create(portraitModel, { currentSpecies: { value: { ...species, plumage } } });
+  }
+  try {
+    const view = portraitRenderer.model;
+    portraitRenderer._drawBirdExteriorBack(ctx, view.landmarks, null, { fullPlumage: true, showFoldedWing: Boolean(species.isSynthBird) });
+    drawLayeredWing(ctx, view);
+    applyPlumageRelief(ctx, view);
+    portraitRenderer._drawBirdFaceAndFeet(ctx, view.landmarks, null);
+  } finally {
+    portraitRenderer.model = portraitModel;
+  }
 }

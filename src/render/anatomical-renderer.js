@@ -566,11 +566,13 @@ export class SyrinxAnatomicalRenderer {
     const species = this.model.currentSpecies;
     const body = this.bodyLayer ??= document.createElement('canvas');
     const dpr = ctx.getTransform().a;
-    if (this.bodySpecies !== species || body.width !== ctx.canvas.width ||
+    if (this.bodySpecies !== species || this.bodyPlumage !== species.plumage ||
+        body.width !== ctx.canvas.width ||
         body.height !== ctx.canvas.height || this.bodyDpr !== dpr) {
       body.width = ctx.canvas.width;
       body.height = ctx.canvas.height;
       this.bodySpecies = species;
+      this.bodyPlumage = species.plumage;
       this.bodyDpr = dpr;
       const paint = body.getContext('2d');
       paint.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2223,8 +2225,8 @@ export class SyrinxAnatomicalRenderer {
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
       const chassisGrad = ctx.createLinearGradient(occiput.x, hCrown.y, breastUpper.x, bellyVentral.y);
-      chassisGrad.addColorStop(0.0, 'rgba(66, 94, 106, 0.94)');     // Buchla slate-teal cranial dome
-      chassisGrad.addColorStop(0.28, 'rgba(84, 108, 118, 0.90)');   // Anodized cervical collar
+      chassisGrad.addColorStop(0.0, plum.customColor ?? 'rgba(66, 94, 106, 0.94)');     // Buchla slate-teal cranial dome
+      chassisGrad.addColorStop(0.28, plum.customColor ?? 'rgba(84, 108, 118, 0.90)');   // Anodized cervical collar
       chassisGrad.addColorStop(0.56, 'rgba(154, 166, 172, 0.86)');  // Brushed warm-aluminum thoracic shell
       chassisGrad.addColorStop(0.84, 'rgba(218, 224, 222, 0.88)');  // Sunlit satin-aluminum sternum
       chassisGrad.addColorStop(1.0, 'rgba(62, 72, 80, 0.92)');      // Dark gunmetal/bakelite lower keel
@@ -2906,8 +2908,8 @@ export class SyrinxAnatomicalRenderer {
 
       // (ii) Two-Tone Buchla Slate-Teal & Brushed-Aluminum Upper Wing Cowling
       const wg = ctx.createLinearGradient(wCarpal.x, wCarpal.y, wDorsalMid.x, wVentralLow.y);
-      wg.addColorStop(0, '#5A7986');
-      wg.addColorStop(0.46, '#435E6A');
+      wg.addColorStop(0, plum.customColor ?? '#5A7986');
+      wg.addColorStop(0.46, plum.customColor ?? '#435E6A');
       wg.addColorStop(0.76, '#A6B2B8');
       wg.addColorStop(1, '#68767E');
       buildCovertWingBed();

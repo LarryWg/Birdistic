@@ -32,17 +32,35 @@ export class StudioControls {
 
     this.anatomyButtons = Array.from(document.querySelectorAll('#anatomy-lineup [data-anatomy-voice]'));
     this.callButton = document.getElementById('anatomy-play');
+    const anatomyVoices = document.getElementById('anatomy-voices');
+    const customDock = document.getElementById('custom-bird-dock');
+    const back = document.getElementById('custom-birds-back');
+    const synthButton = this.anatomyButtons.find(button =>
+      SPECIES_PRESETS[Number(button.dataset.anatomyVoice)].isSynthBird);
+    const showCustomBirds = show => {
+      anatomyVoices.hidden = show;
+      customDock.hidden = !show;
+    };
+    back.addEventListener('click', () => {
+      showCustomBirds(false);
+      synthButton.focus({ preventScroll: true });
+    });
     const choose = index => {
       audio.unlock();
-      if (model.activeSpeciesIndex === index) model.toggleDriver();
-      else model.selectSpecies(index);
+      const isSynth = SPECIES_PRESETS[index].isSynthBird;
+      if (model.activeSpeciesIndex !== index) {
+        model.selectSpecies(index);
+        resize();
+      } else if (!isSynth) model.toggleDriver();
+      showCustomBirds(isSynth);
+      if (isSynth) back.focus({ preventScroll: true });
       this.refresh();
     };
     const cycle = (direction, focus) => {
       const count = this.anatomyButtons.length;
       const index = (model.activeSpeciesIndex + direction + count) % count;
       choose(index);
-      if (focus) this.anatomyButtons[index].focus({ preventScroll: true });
+      if (focus && !SPECIES_PRESETS[index].isSynthBird) this.anatomyButtons[index].focus({ preventScroll: true });
     };
     this.anatomyButtons.forEach((button, index) => {
       button.addEventListener('click', () => choose(index));
@@ -96,6 +114,7 @@ export class StudioControls {
     });
 
     this.anatomy.addEventListener('close', () => {
+      showCustomBirds(false);
       this.model.activeGrabs.clear();
       this.model.clearAllLoops();
       this.model.hoveredPart = null;

@@ -221,7 +221,9 @@ export const SPECIES_PRESETS = [
     },
     baseTracheaMm: 40.5,
     cycleDuration: 4.5,
-    evaluate(timeSec) {
+    // The flute duet starts on both valves and resolves onto the left.
+    songSyllable: { pitchHz: 2590, time: (_, phase) => 0.55 + 0.22 * phase },
+    evaluate(timeSec, pitchRatio = 1) {
       const t = timeSec % 4.5;
       // Classic 3-part Wood Thrush song (Greenewalt 1968; Suthers 1990; Zollinger et al. 2008):
       //   Two evenly spaced woodland phrases (0.12-1.40s and 2.34-3.62s) with inspiratory mini-breaths:
@@ -327,15 +329,15 @@ export const SPECIES_PRESETS = [
         evalPhrase(t - 2.34, 1);
       }
 
-      const oec = solveSpeciesOec(this.organ, oecFreq);
+      const oec = solveSpeciesOec(this.organ, oecFreq * Math.sqrt(pitchRatio));
       const singBlend = singing ? smoothstep(0.14, 0.62, pSub) : 0.0;
       return {
         pSub,
         pIcas,
         gapL,
         gapR,
-        tensionL: solveSpeciesTension(this.organ, 'L', fL, mtmL, Math.max(pSub, 0.85), Math.max(0.04, gapL)),
-        tensionR: solveSpeciesTension(this.organ, 'R', fR, mtmR, Math.max(pSub, 1.45), Math.max(0.04, gapR)),
+        tensionL: solveSpeciesTension(this.organ, 'L', fL * pitchRatio, mtmL, Math.max(pSub, 0.85), Math.max(0.04, gapL)),
+        tensionR: solveSpeciesTension(this.organ, 'R', fR * pitchRatio, mtmR, Math.max(pSub, 1.45), Math.max(0.04, gapR)),
         mtmStretchL: mtmL,
         mtmStretchR: mtmR,
         tracheaLenMm: 40.5 - 0.6 * smoothstep(1850, 5200, oecFreq),
@@ -430,7 +432,9 @@ export const SPECIES_PRESETS = [
     },
     baseTracheaMm: 42.5,
     cycleDuration: 3.9,
-    evaluate(timeSec) {
+    // Start inside the descending cheer, then sustain its landing pitch.
+    songSyllable: { pitchHz: 2080, time: elapsed => 0.320 - 0.095 * Math.exp(-elapsed / 0.045) },
+    evaluate(timeSec, pitchRatio = 1) {
       const t = timeSec % 3.9;
       // Suthers (1990 Nature) & Riede et al. (2006 PNAS):
       // Northern Cardinal executes unbroken >2-octave pure whistle sweeps (1.46 kHz <-> 6.38 kHz)
@@ -501,15 +505,15 @@ export const SPECIES_PRESETS = [
         }
       }
 
-      const oec = solveSpeciesOec(this.organ, fTrack);
+      const oec = solveSpeciesOec(this.organ, fTrack * Math.sqrt(pitchRatio));
       const singBlend = singing ? smoothstep(0.14, 0.72, pSub) : 0.0;
       return {
         pSub,
         pIcas,
         gapL,
         gapR,
-        tensionL: solveSpeciesTension(this.organ, 'L', fL, mtmL, Math.max(pSub, 1.5), Math.max(0.05, gapL)),
-        tensionR: solveSpeciesTension(this.organ, 'R', fR, mtmR, Math.max(pSub, 1.5), Math.max(0.05, gapR)),
+        tensionL: solveSpeciesTension(this.organ, 'L', fL * pitchRatio, mtmL, Math.max(pSub, 1.5), Math.max(0.05, gapL)),
+        tensionR: solveSpeciesTension(this.organ, 'R', fR * pitchRatio, mtmR, Math.max(pSub, 1.5), Math.max(0.05, gapR)),
         mtmStretchL: mtmL,
         mtmStretchR: mtmR,
         tracheaLenMm: 42.5,
@@ -606,7 +610,18 @@ export const SPECIES_PRESETS = [
     },
     baseTracheaMm: 31.0,
     cycleDuration: 5.5,
-    evaluate(timeSec) {
+    // Loop the water roll at its own rate, independent of the score's tempo.
+    songSyllable: {
+      pitchHz: 1280,
+      time(elapsed) {
+        const roll = (0.3 + elapsed * 18.5) % 1;
+        // Spend most of each pulse in the voiced part of the roll so short
+        // score notes can still sound after the modeled muscles respond.
+        const phase = roll < 0.85 ? 0.56 * roll / 0.85 : 0.56 + 0.44 * (roll - 0.85) / 0.15;
+        return 0.12 + (6 + phase) / 18.5;
+      },
+    },
+    evaluate(timeSec, pitchRatio = 1) {
       const t = timeSec % 5.5;
       // Nottebohm & Nottebohm (1976), Dooling et al. (1971), & Hartley & Suthers (1989):
       // Belgian Waterslager canary sings ~89% Left-bronchus low-frequency (<2.6 kHz) liquid tours
@@ -730,15 +745,15 @@ export const SPECIES_PRESETS = [
         gapR = 0.24;
       }
 
-      const oec = solveSpeciesOec(this.organ, oecFreq);
+      const oec = solveSpeciesOec(this.organ, oecFreq * Math.sqrt(pitchRatio));
       const singBlend = singing ? smoothstep(0.14, 0.72, pSub) : 0.0;
       return {
         pSub,
         pIcas,
         gapL,
         gapR,
-        tensionL: solveSpeciesTension(this.organ, 'L', fL, mtmL, Math.max(pSub, 1.45), Math.max(0.05, gapL)),
-        tensionR: solveSpeciesTension(this.organ, 'R', fR, mtmR, Math.max(pSub, 1.45), Math.max(0.05, gapR)),
+        tensionL: solveSpeciesTension(this.organ, 'L', fL * pitchRatio, mtmL, Math.max(pSub, 1.45), Math.max(0.05, gapL)),
+        tensionR: solveSpeciesTension(this.organ, 'R', fR * pitchRatio, mtmR, Math.max(pSub, 1.45), Math.max(0.05, gapR)),
         mtmStretchL: mtmL,
         mtmStretchR: mtmR,
         tracheaLenMm: 31.0,
@@ -834,7 +849,9 @@ export const SPECIES_PRESETS = [
     },
     baseTracheaMm: 32.5,
     cycleDuration: 2.30,
-    evaluate(timeSec) {
+    // The buzzy bilateral syllable sweeps its throat resonance above a steady pitch.
+    songSyllable: { pitchHz: 632, time: (_, phase) => 0.847 + 0.096 * phase },
+    evaluate(timeSec, pitchRatio = 1) {
       const t = timeSec % 2.30;
       // Fee et al. (1998), Goller & Cooper (2004), Ohms et al. (2010), & Amador et al. (2013 Nature):
       //   - 4 accelerating introductory "tuck" stack notes (0.08s - 0.62s, 565-610 Hz) + mini-breaths
@@ -958,15 +975,15 @@ export const SPECIES_PRESETS = [
         }
       }
 
-      const oec = solveSpeciesOec(this.organ, oecTargetHz);
+      const oec = solveSpeciesOec(this.organ, oecTargetHz * Math.sqrt(pitchRatio));
       const singBlend = singing ? smoothstep(0.14, 0.72, pSub) : 0.0;
       return {
         pSub,
         pIcas,
         gapL,
         gapR,
-        tensionL: solveSpeciesTension(this.organ, 'L', fL, mtmL, Math.max(pSub, 1.6), Math.max(0.04, gapL)),
-        tensionR: solveSpeciesTension(this.organ, 'R', fR, mtmR, Math.max(pSub, 1.6), Math.max(0.04, gapR)),
+        tensionL: solveSpeciesTension(this.organ, 'L', fL * pitchRatio, mtmL, Math.max(pSub, 1.6), Math.max(0.04, gapL)),
+        tensionR: solveSpeciesTension(this.organ, 'R', fR * pitchRatio, mtmR, Math.max(pSub, 1.6), Math.max(0.04, gapR)),
         mtmStretchL: mtmL,
         mtmStretchR: mtmR,
         tracheaLenMm: 32.5,
@@ -1062,7 +1079,9 @@ export const SPECIES_PRESETS = [
     },
     baseTracheaMm: 33.5,
     cycleDuration: 4.2,
-    evaluate(timeSec) {
+    // Let the last flute of the crescendo bloom across the written note.
+    songSyllable: { pitchHz: 1780, time: (_, phase) => 1.673 + 0.042 * phase },
+    evaluate(timeSec, pitchRatio = 1) {
       const t = timeSec % 4.2;
       // Todt & Hultsch (1998), Goller & Larsen (2002), & Brumm (2004):
       //   1. Iconic 6-note pure unilateral contralto whistle crescendo ("piu-piu-piu-piu-PIU-PIU!", 0.12-1.98s):
@@ -1178,15 +1197,15 @@ export const SPECIES_PRESETS = [
         oecFreq = 5100;
       }
 
-      const oec = solveSpeciesOec(this.organ, oecFreq);
+      const oec = solveSpeciesOec(this.organ, oecFreq * Math.sqrt(pitchRatio));
       const singBlend = singing ? smoothstep(0.14, 0.58, pSub) : 0.0;
       return {
         pSub,
         pIcas,
         gapL,
         gapR,
-        tensionL: solveSpeciesTension(this.organ, 'L', fL, mtmL, Math.max(pSub, 0.55), Math.max(0.04, gapL)),
-        tensionR: solveSpeciesTension(this.organ, 'R', fR, mtmR, Math.max(pSub, 1.45), Math.max(0.04, gapR)),
+        tensionL: solveSpeciesTension(this.organ, 'L', fL * pitchRatio, mtmL, Math.max(pSub, 0.55), Math.max(0.04, gapL)),
+        tensionR: solveSpeciesTension(this.organ, 'R', fR * pitchRatio, mtmR, Math.max(pSub, 1.45), Math.max(0.04, gapR)),
         mtmStretchL: mtmL,
         mtmStretchR: mtmR,
         tracheaLenMm: 33.5 - 0.6 * smoothstep(1800, 5200, oecFreq),
@@ -1286,7 +1305,9 @@ export const SPECIES_PRESETS = [
     },
     baseTracheaMm: 94.0,
     cycleDuration: 5.8,
-    evaluate(timeSec) {
+    // The low laugh has a slack left valve and a second voice one octave above.
+    songSyllable: { pitchHz: 935, time: (_, phase) => 4.482 + 0.107 * phase },
+    evaluate(timeSec, pitchRatio = 1) {
       const t = timeSec % 5.8;
       // Wild Mound-Display Repertoire (Zann & Dunstan 2008; Dalziell et al. 2013; Dalziell & Welbergen 2016):
       //   1. 0.10-1.56s: Male territorial mound whistle + 5 rhythmic "klik-ik / pilik" mechanical snap-click display notes
@@ -1466,15 +1487,15 @@ export const SPECIES_PRESETS = [
         gapR = 0.23;
       }
 
-      const oec = solveSpeciesOec(this.organ, oecFreq);
+      const oec = solveSpeciesOec(this.organ, oecFreq * Math.sqrt(pitchRatio));
       const singBlend = singing ? smoothstep(0.14, 0.72, pSub) : 0.0;
       return {
         pSub,
         pIcas,
         gapL,
         gapR,
-        tensionL: solveSpeciesTension(this.organ, 'L', fL, mtmL, Math.max(pSub, 1.45), Math.max(0.05, gapL)),
-        tensionR: solveSpeciesTension(this.organ, 'R', fR, mtmR, Math.max(pSub, 1.45), Math.max(0.05, gapR)),
+        tensionL: solveSpeciesTension(this.organ, 'L', fL * pitchRatio, mtmL, Math.max(pSub, 1.45), Math.max(0.05, gapL)),
+        tensionR: solveSpeciesTension(this.organ, 'R', fR * pitchRatio, mtmR, Math.max(pSub, 1.45), Math.max(0.05, gapR)),
         mtmStretchL: mtmL,
         mtmStretchR: mtmR,
         tracheaLenMm: 94.0 - 1.2 * smoothstep(1400, 3800, oecFreq),

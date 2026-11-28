@@ -46,3 +46,25 @@ test('the bird holds a written note through its midpoint and releases it for the
   for (const time of [0.1, 0.3, 0.5, 0.7, 0.9]) assert.ok(voice(time, SPECIES_PRESETS[0]).pSub > 1)
   assert.equal(voice(1, SPECIES_PRESETS[0]).pSub, 0)
 })
+
+test('switching birds within a score keeps their native valves, membranes and breath patterns', () => {
+  const score = createSongVoice([
+    { start: 0, duration: 1, midi: 64, velocity: 1 },
+    { start: 1.2, duration: 1, midi: 67, velocity: 1 },
+  ])
+  for (const bird of SPECIES_PRESETS.filter(bird => !bird.isSynthBird)) {
+    for (const t of [0.06, 0.09, 0.28, 0.68]) {
+      const native = bird.evaluate(bird.songSyllable.time(t, t))
+      const sung = score(t, bird)
+      for (const control of ['pSub', 'pIcas', 'gapL', 'gapR', 'mtmStretchL', 'mtmStretchR', 'tracheaLenMm']) {
+        assert.equal(sung[control], native[control], bird.commonName + ' ' + control)
+      }
+    }
+    assert.equal(score(1.1, bird).pSub, 0)
+    assert.ok(score(1.4, bird).tensionL > score(0.2, bird).tensionL, bird.commonName + ' follows the rising interval')
+  }
+  const finch = SPECIES_PRESETS.find(bird => bird.id === 'zebra_finch')
+  const nightingale = SPECIES_PRESETS.find(bird => bird.id === 'common_nightingale')
+  assert.ok(score(0.5, finch).gapR > 0 && score(0.5, nightingale).gapR < 0)
+  assert.ok(score(0.5, finch).mtmStretchL < score(0.5, nightingale).mtmStretchL)
+})

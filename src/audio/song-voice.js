@@ -1,18 +1,5 @@
-import { solveSpeciesOec, solveSpeciesTension } from '../driver/birdsong-presets.js';
-
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
-const TAU = 2 * Math.PI;
-
-// Move the whole melody by octaves so its key and intervals survive the
-// move into the whistle register. Leave room for scoops at either end.
-function whistleOctaves(notes) {
-  const pitches = notes.map(note => note.midi).sort((a, b) => a - b);
-  const median = pitches[Math.floor(pitches.length / 2)];
-  const desired = Math.round((89 - median) / 12);
-  const lowest = Math.ceil((75 - pitches[0]) / 12);
-  const highest = Math.floor((113 - pitches[pitches.length - 1]) / 12);
-  return lowest <= highest ? clamp(desired, lowest, highest) : desired;
-}
+const midiToHz = midi => 440 * 2 ** ((midi - 69) / 12);
 
 /** Sample the selected bird's motor controls at an absolute time in the score.
  * Notes are a monophonic sequence of {start, duration, midi, velocity?}.
@@ -20,7 +7,11 @@ function whistleOctaves(notes) {
  */
 export function createSongVoice(notes) {
   const score = notes.slice().sort((a, b) => a.start - b.start);
-  const transpose = score.length ? 12 * whistleOctaves(score) : 0;
+  if (score.length === 0) return () => ({ pSub: 0, pIcas: 0 });
+  const pitches = score.map(note => note.midi).sort((a, b) => a - b);
+  const medianHz = midiToHz(pitches[Math.floor(pitches.length / 2)]);
+  const lowestOctave = Math.ceil((48 - pitches[0]) / 12);
+  const highestOctave = Math.floor((113 - pitches[pitches.length - 1]) / 12);
 
   return function sample(seconds, species) {
     // Binary search also handles arbitrary seeks without resetting a cursor.
@@ -31,49 +22,29 @@ export function createSongVoice(notes) {
       if (score[middle].start <= seconds) first = middle + 1;
       else last = middle;
     }
-    const index = first - 1;
-    const note = score[index];
-    if (!note || seconds >= note.start + note.duration) {
+    const note = score[first - 1];
+    const syllable = species.songSyllable;
+    if (!syllable || !note || seconds >= note.start + note.duration) {
       return { pSub: 0, pIcas: 0 };
     }
 
-    const organ = species.organ;
     const elapsed = seconds - note.start;
     const remaining = note.duration - elapsed;
     const envelope = Math.min(1, elapsed / Math.min(0.014, note.duration * 0.15))
       * Math.min(1, remaining / Math.min(0.028, note.duration * 0.22));
-    const strength = clamp(note.velocity ?? 0.8, 0, 1);
-    const breath = 1 + 0.035 * Math.min(1, elapsed / 0.3) * Math.sin(TAU * organ.warbleHz * elapsed / 10);
-    const pressure = (1.38 + 0.84 * strength) * envelope * breath;
 
-    // A brief scoop, settled whistle, and falling tip make each attack avian
-    // while keeping most of the call close to the source note's pitch.
-    const scoop = -0.65 * Math.exp(-elapsed / 0.016);
-    const tip = -0.45 * Math.exp(-remaining / 0.015);
-    const warble = 0.12 * Math.min(1, elapsed / 0.18) * Math.sin(TAU * organ.warbleHz * elapsed * 0.45);
-    const pitch = clamp(note.midi + transpose, 72, 115) + scoop + tip + warble;
-    const frequency = 440 * 2 ** ((pitch - 69) / 12);
-    // The live worklet oscillates about 1.7% above its inverse solver's
-    // sustained target, also compensated in the original pitched presets.
-    const valveFrequency = frequency / 1.017;
-
-    // Lateralize low notes to the left valve and high notes to the right,
-    // as in the original bird drivers. Only one valve voices the lead.
-    const right = note.midi + transpose >= 103;
-    const membraneL = Math.max(0.72, organ.restMtmL);
-    const membraneR = organ.restMtmR;
-    const throat = solveSpeciesOec(organ, frequency);
-    return {
-      pSub: pressure,
-      pIcas: pressure,
-      gapL: right ? -0.052 : 0.084,
-      gapR: right ? 0.084 : -0.052,
-      tensionL: solveSpeciesTension(organ, 'L', valveFrequency, membraneL, pressure),
-      tensionR: solveSpeciesTension(organ, 'R', valveFrequency, membraneR, pressure),
-      mtmStretchL: membraneL,
-      mtmStretchR: membraneR,
-      oecVolMl: throat.oecVolMl,
-      beakGapeMm: organ.restBeakMm + envelope * (throat.beakGapeMm - organ.restBeakMm),
-    };
+    // Transpose the whole tune by octaves into this call's register. Keep the
+    // branch intervals, pressure pulses and throat movements of the native call.
+    const desiredOctave = Math.round(Math.log2(syllable.pitchHz / medianHz));
+    const octave = lowestOctave <= highestOctave
+      ? clamp(desiredOctave, lowestOctave, highestOctave)
+      : desiredOctave;
+    const frequency = midiToHz(clamp(note.midi + 12 * octave, 48, 113));
+    const callTime = syllable.time(elapsed, elapsed / note.duration);
+    const motor = species.evaluate(callTime, frequency / syllable.pitchHz);
+    const dynamics = envelope * (0.5 + 0.5 * clamp(note.velocity ?? 0.8, 0, 1));
+    motor.pSub *= dynamics;
+    motor.pIcas *= dynamics;
+    return motor;
   };
 }

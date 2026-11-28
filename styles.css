@@ -733,3 +733,19 @@ body {
     padding: calc(1.5px * var(--u, 1)) calc(3px * var(--u, 1));
   }
 }
+
+/* Named voice presets remain available when the mobile slider rack is closed. */
+.synth-saved-birds { display: grid; gap: 5px; font-size: 11px; }
+.synth-save-row { display: flex; gap: 6px; }
+.synth-saved-birds input, .synth-saved-birds button {
+  min-width: 0; padding: 7px; border: 1px solid var(--rule); border-radius: 5px;
+  background: var(--ivory); color: var(--ink); font: inherit;
+}
+.synth-saved-birds input { flex: 1; width: 0; }
+.synth-saved-birds button { background: var(--burgundy); color: var(--ivory); cursor: pointer; }
+.synth-saved-birds p { margin: 0; line-height: 1.4; }
+
+.synth-ctrl small { display: block; font: 11px/1.4 var(--sans); color: var(--muted); margin-top: 4px; }
+.synth-mode-group { flex-wrap: wrap; }
+.synth-seg-btn { white-space: normal; }
+.synth-sidebar { overflow-y: auto; }

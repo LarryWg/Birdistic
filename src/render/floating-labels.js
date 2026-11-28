@@ -360,6 +360,7 @@ export class FloatingLabelsRenderer {
       cx,
       scale,
       isPortrait = false,
+      splitSynth = false,
       uiScale = 1,
       safeSide = 24,
       safeTop = 12,
@@ -367,7 +368,7 @@ export class FloatingLabelsRenderer {
       kymoYNatural = kymoY,
     } = this.model.layout;
 
-    if (!isPortrait && width < 660) {
+    if (!isPortrait && !splitSynth && width < 660) {
       this.hitBoxes = [];
       return;
     }
@@ -376,7 +377,8 @@ export class FloatingLabelsRenderer {
       return;
     }
 
-    if (this._lastIsPortrait !== isPortrait) {
+    if (this._lastIsPortrait !== isPortrait || this._lastSplitSynth !== splitSynth) {
+      this._lastSplitSynth = splitSynth;
       this._lastIsPortrait = isPortrait;
       this.statusState.clear();
       this.state.clear();
@@ -416,7 +418,7 @@ export class FloatingLabelsRenderer {
       leftTopLimit = safeTop + Math.round(12 * u);
       rightTopLimit = safeTop + Math.round(12 * u);
     } else {
-      const sidebarTotalW = isSynth ? clamp(width * 0.205, 256, 286) + 18 : 0;
+      const sidebarTotalW = isSynth && !splitSynth ? clamp(width * 0.205, 256, 286) + 18 : 0;
       const rightReserve = isSynth ? (compact ? 196 : 234) : 210;
       const minRightOffset = isSynth ? Math.max(122, scale * 0.42) : 195;
 
@@ -427,6 +429,12 @@ export class FloatingLabelsRenderer {
         Math.min(cx + minRightOffset, maxRightColX),
         maxRightColX
       );
+
+      // The split canvas already excludes the editor. Leave gutters beside the bird.
+      if (splitSynth) {
+        leftColX = width * 0.25;
+        rightColX = width * 0.72;
+      }
 
       leftTopLimit = rightTopLimit = 22;
       leftBottomLimit = rightBottomLimit = height - Math.min(122, height * .29);
