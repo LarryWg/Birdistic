@@ -71,12 +71,13 @@ class BirdsongStudio {
   resize() {
     this.hitAreaSpecies = null;
     const detailed = this.anatomyDialog.open;
-    const area = detailed ? this.stage : this.cover;
     const canvas = detailed ? this.plate : this.canvas;
-    const splitSynth = detailed && this.model.currentSpecies.isSynthBird && window.innerWidth >= 1000 && window.innerWidth > window.innerHeight * 1.05;
+    const editingSynth = detailed && this.model.currentSpecies.isSynthBird === true;
+    const splitSynth = editingSynth && window.innerWidth >= 1000 && window.innerWidth > window.innerHeight * 1.05;
     this.stage.classList.toggle('synth-split', splitSynth);
-    this.width = splitSynth ? this.plate.clientWidth : area.clientWidth;
-    this.height = area.clientHeight;
+    this.stage.classList.toggle('synth-stacked', editingSynth && !splitSynth);
+    this.width = canvas.clientWidth;
+    this.height = canvas.clientHeight;
     if (!this.width || !this.height) return;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     const pixelsW = Math.round(this.width * this.dpr);

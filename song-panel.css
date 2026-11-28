@@ -192,7 +192,7 @@ dialog::backdrop { background: #492a2647; }
 .anatomy-tilt { width: min(1380px,100%); margin: 0 auto; transform-origin: 0 0; }
 #instrument-stage { position: absolute; inset: 0; isolation: isolate; overflow: hidden; }
 #syrinx-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.anatomy-dock { min-width: 0; display: grid; justify-items: center; gap: 7px; }
+.anatomy-dock { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 7px; }
 .anatomy-caption { text-align: center; }
 #anatomy-latin:empty { display: none; }
 .anatomy-dock .voices { position: static; translate: none; max-width: 100%; }
@@ -244,6 +244,7 @@ dialog::backdrop { background: #492a2647; }
   .identity-glass .glass-divider { display: none; }
   .wordmark { font-size: 17px; }
   .session-glass button .icon { display: none; }
+  #anatomy-heading { white-space: normal; }
 }
 @media (max-height: 510px) and (orientation: landscape) {
   .studio-tilt { width: min(68vw,540px); height: 61dvh; top: 44%; }
@@ -257,6 +258,17 @@ dialog::backdrop { background: #492a2647; }
 }
 
 /*! Inter font. Copyright 2016 The Inter Project Authors. See public/licenses/Inter-OFL-1.1.txt */
+
+/* Keep the editor off the cutaway when there isn't room for two columns. */
+#anatomy-dialog[open]:has(.synth-stacked) {
+  display: flex; flex-direction: column; gap: 8px; touch-action: pan-y;
+}
+.anatomy-tilt:has(.synth-stacked) { flex: none; order: 1; }
+#instrument-stage.synth-stacked { position: relative; }
+#instrument-stage.synth-stacked #syrinx-canvas { height: max(320px, 62dvh); }
+#instrument-stage.synth-stacked .synth-sidebar {
+  position: relative; inset: auto; width: 100%; max-height: none;
+}
 
 /* Give the instrument and editor dedicated columns on wide screens. */
 @media (min-width: 1000px) and (min-aspect-ratio: 21/20) {
